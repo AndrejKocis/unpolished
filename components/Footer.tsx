@@ -19,6 +19,7 @@ export function Footer({ locale, showArchive }: { locale: Locale; showArchive: b
     {
       heading: dict.footer.info,
       links: [
+        { href: "/service", label: dict.footer.service },
         { href: "/about", label: dict.footer.about },
         { href: "/faq", label: dict.footer.faq },
         { href: "/contact", label: dict.footer.contact },

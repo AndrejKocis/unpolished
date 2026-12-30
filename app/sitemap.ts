@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Archív má zmysel, až keď je v ňom aspoň jeden predaný kus.
-  const routes = ["", "/watches", ...(getSoldWatches().length > 0 ? ["/archive"] : []), "/about", "/faq", "/contact"];
+  const routes = ["", "/watches", ...(getSoldWatches().length > 0 ? ["/archive"] : []), "/service", "/about", "/faq", "/contact"];
 
   const staticEntries = routes.map((route) => ({
     url: `${SITE_URL}${route}`,

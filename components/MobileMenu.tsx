@@ -13,6 +13,7 @@ export function MobileMenu({ locale }: { locale: Locale }) {
 
   const navLinks = [
     { href: "/watches", label: dict.nav.watches },
+    { href: "/service", label: dict.nav.service },
     { href: "/about", label: dict.nav.about },
     { href: "/contact", label: dict.nav.contact },
   ];

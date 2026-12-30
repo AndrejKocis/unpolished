@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const WIDTHS = [480, 828, 1200, 1600]; // zhodné s lib/image-loader.ts
-const SOURCES = ["watches", "hero"];
+const SOURCES = ["watches", "hero", "service"];
 const outDir = process.argv[2];
 if (!outDir) throw new Error("Chýba cieľový adresár (napr. out).");
 

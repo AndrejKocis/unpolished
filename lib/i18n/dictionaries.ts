@@ -6,6 +6,7 @@ const sk = {
   },
   nav: {
     watches: "Hodinky",
+    service: "Servis",
     about: "O mne",
     contact: "Kontakt",
     menuOpen: "Otvoriť menu",
@@ -28,6 +29,7 @@ const sk = {
     info: "Informácie",
     watches: "Hodinky",
     archive: "Archív",
+    service: "Servis",
     about: "O mne",
     faq: "FAQ",
     contact: "Kontakt",
@@ -202,7 +204,7 @@ const sk = {
       {
         heading: "Kto som",
         paragraphs: [
-          "unpolished vediem sám — moja záľuba vo vintage hodinkách sa stala prácou. Inventár je zámerne malý — desiatky, nie stovky kusov — pretože každý z nich osobne kontrolujem, nechávam servisovať a fotím predtým, než sa dostane do katalógu.",
+          "unpolished vediem sám — moja záľuba vo vintage hodinkách sa stala prácou. Inventár je zámerne malý — desiatky, nie stovky kusov — pretože každý z nich osobne kontrolujem, servisujem a fotím predtým, než sa dostane do katalógu.",
         ],
       },
       {
@@ -212,6 +214,31 @@ const sk = {
         ],
       },
     ],
+  },
+  service: {
+    title: "Servis",
+    metaDescription: "Ako servisujem vintage hodinky: rozobratie, čistenie, mazanie a regulácia. Puzdro pri servise nikdy neleštím.",
+    lead: "Vnútri čisté a premazané, zvonka nedotknuté.",
+    heroAlt: "Hodinársky stôl so sústruhom",
+    processTitle: "Čo pri servise robím",
+    process: [
+      "Strojček rozoberiem, diely vyčistím, naolejujem a znova zložím. Potom ho regulujem a na prístroji sledujem chod v rôznych polohách, pretože hodinky, ktoré idú na stole, sa na ruke môžu správať inak.",
+      "Najviac času často zaberie diagnostika. Oprava prichádza až potom, keď je jasné, prečo hodinky stoja alebo nejdú presne.",
+      "Puzdro pri servise nikdy neleštím. Škrabance aj patina ostávajú, kde boli. Na servis poskytujem záruku 6 mesiacov.",
+    ],
+    videosTitle: "Z môjho stola",
+    videosSubtitle: "Krátke videá zo servisov, ktoré zverejňujem na Instagrame. Titulky sú v angličtine.",
+    videoLabel: "Video zo servisu",
+    instagramLink: "Pozrieť na Instagrame",
+    videos: {
+      hamilton: "Kompletný servis kalibru 451: rozobratie, čistenie, olejovanie a zloženie. Plochý strojček nechá na chyby veľmi málo miesta.",
+      longines: "Ciferníkom nahor išli bez chyby, ciferníkom nadol sa do piatich sekúnd zastavili. Príčinou bolo trenie na jednom čape.",
+      prim: "Rodinné hodinky po babičke kolegu. Vnútri vlások Breguet, aký nenájdete ani v mnohých švajčiarskych strojčekoch.",
+      seiko: "Kaliber 1451 z roku 1961 prišiel nefunkčný. Problém bol v nepokoji aj v hnacom pere.",
+    },
+    contactTitle: "Máte otázku k servisu?",
+    contactText: "Napíšte mi, o aké hodinky ide a čo robia alebo nerobia.",
+    contactCta: "Napísať",
   },
   faq: {
     title: "FAQ",
@@ -267,6 +294,7 @@ const en: Dictionary = {
   },
   nav: {
     watches: "Watches",
+    service: "Service",
     about: "About",
     contact: "Contact",
     menuOpen: "Open menu",
@@ -289,6 +317,7 @@ const en: Dictionary = {
     info: "Information",
     watches: "Watches",
     archive: "Archive",
+    service: "Service",
     about: "About",
     faq: "FAQ",
     contact: "Contact",
@@ -462,7 +491,7 @@ const en: Dictionary = {
       {
         heading: "Who I am",
         paragraphs: [
-          "unpolished is a one-person business — my passion for vintage watches that became a job. The inventory is deliberately small — dozens, not hundreds, of pieces — because I personally inspect every one, have it serviced and photograph it before it reaches the catalogue.",
+          "unpolished is a one-person business — my passion for vintage watches that became a job. The inventory is deliberately small — dozens, not hundreds, of pieces — because I personally inspect, service and photograph every one before it reaches the catalogue.",
         ],
       },
       {
@@ -472,6 +501,31 @@ const en: Dictionary = {
         ],
       },
     ],
+  },
+  service: {
+    title: "Service",
+    metaDescription: "How I service vintage watches: disassembly, cleaning, oiling and regulation. The case is never polished.",
+    lead: "Clean and freshly oiled inside, untouched outside.",
+    heroAlt: "Watchmaker's bench with a lathe",
+    processTitle: "What a service involves",
+    process: [
+      "I take the movement apart, clean the parts, oil them and put it back together. Then I regulate it and check it on a timegrapher in different positions, because a watch that runs on the bench can behave differently on the wrist.",
+      "Diagnosis often takes the most time. The repair only comes once it is clear why a watch stops or keeps poor time.",
+      "I never polish the case during a service. Scratches and patina stay where they were. The service carries a 6-month warranty.",
+    ],
+    videosTitle: "From my bench",
+    videosSubtitle: "Short service videos I post on Instagram.",
+    videoLabel: "Service video",
+    instagramLink: "View on Instagram",
+    videos: {
+      hamilton: "A full service of the calibre 451: disassembled, cleaned, oiled and reassembled. The slim movement leaves very little room for mistakes.",
+      longines: "It ran perfectly dial up and stopped within five seconds dial down. The cause was friction at one pivot.",
+      prim: "A family watch that belonged to a colleague's grandmother. Inside is a Breguet hairspring you won't find in many Swiss movements.",
+      seiko: "This calibre 1451 from 1961 arrived not running. Both the balance and the mainspring needed attention.",
+    },
+    contactTitle: "Have a question about servicing?",
+    contactText: "Tell me which watch it is and what it does or does not do.",
+    contactCta: "Write to me",
   },
   faq: {
     title: "FAQ",
@@ -525,6 +579,7 @@ const cs: Dictionary = {
   },
   nav: {
     watches: "Hodinky",
+    service: "Servis",
     about: "O mně",
     contact: "Kontakt",
     menuOpen: "Otevřít menu",
@@ -547,6 +602,7 @@ const cs: Dictionary = {
     info: "Informace",
     watches: "Hodinky",
     archive: "Archiv",
+    service: "Servis",
     about: "O mně",
     faq: "FAQ",
     contact: "Kontakt",
@@ -720,7 +776,7 @@ const cs: Dictionary = {
       {
         heading: "Kdo jsem",
         paragraphs: [
-          "unpolished vedu sám — moje záliba ve vintage hodinkách se stala prací. Inventář je záměrně malý — desítky, ne stovky kusů — protože každý z nich osobně kontroluji, nechávám servisovat a fotím dřív, než se dostane do katalogu.",
+          "unpolished vedu sám — moje záliba ve vintage hodinkách se stala prací. Inventář je záměrně malý — desítky, ne stovky kusů — protože každý z nich osobně kontroluji, servisuji a fotím dřív, než se dostane do katalogu.",
         ],
       },
       {
@@ -730,6 +786,31 @@ const cs: Dictionary = {
         ],
       },
     ],
+  },
+  service: {
+    title: "Servis",
+    metaDescription: "Jak servisuji vintage hodinky: rozebrání, čištění, mazání a regulace. Pouzdro při servisu nikdy neleštím.",
+    lead: "Uvnitř čisté a promazané, zvenku nedotčené.",
+    heroAlt: "Hodinářský stůl se soustruhem",
+    processTitle: "Co při servisu dělám",
+    process: [
+      "Strojek rozeberu, díly vyčistím, naolejuji a znovu složím. Potom ho reguluji a na přístroji sleduji chod v různých polohách, protože hodinky, které jdou na stole, se na ruce mohou chovat jinak.",
+      "Nejvíc času často zabere diagnostika. Oprava přichází až potom, když je jasné, proč hodinky stojí nebo nejdou přesně.",
+      "Pouzdro při servisu nikdy neleštím. Škrábance i patina zůstávají, kde byly. Na servis poskytuji záruku 6 měsíců.",
+    ],
+    videosTitle: "Z mého stolu",
+    videosSubtitle: "Krátká videa ze servisů, která zveřejňuji na Instagramu. Titulky jsou v angličtině.",
+    videoLabel: "Video ze servisu",
+    instagramLink: "Zobrazit na Instagramu",
+    videos: {
+      hamilton: "Kompletní servis kalibru 451: rozebrání, čištění, olejování a složení. Plochý strojek nechá na chyby velmi málo místa.",
+      longines: "Ciferníkem nahoru šly bez chyby, ciferníkem dolů se do pěti sekund zastavily. Příčinou bylo tření na jednom čepu.",
+      prim: "Rodinné hodinky po babičce kolegy. Uvnitř vlásek Breguet, jaký nenajdete ani v mnoha švýcarských strojcích.",
+      seiko: "Kalibr 1451 z roku 1961 dorazil nefunkční. Problém byl v setrvačce i v hnacím peru.",
+    },
+    contactTitle: "Máte dotaz k servisu?",
+    contactText: "Napište mi, o jaké hodinky jde a co dělají nebo nedělají.",
+    contactCta: "Napsat",
   },
   faq: {
     title: "FAQ",

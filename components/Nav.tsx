@@ -11,6 +11,7 @@ export function Nav({ locale }: { locale: Locale }) {
 
   const navLinks = [
     { href: "/watches", label: dict.nav.watches },
+    { href: "/service", label: dict.nav.service },
     { href: "/about", label: dict.nav.about },
     { href: "/contact", label: dict.nav.contact },
   ];
@@ -22,7 +23,7 @@ export function Nav({ locale }: { locale: Locale }) {
           <Logo />
         </Link>
 
-        <nav className="hidden sm:flex items-center gap-8">
+        <nav className="hidden sm:flex items-center gap-4 md:gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.href}
