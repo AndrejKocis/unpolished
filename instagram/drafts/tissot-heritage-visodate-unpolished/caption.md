@@ -1,11 +1,9 @@
-A 1953 idea, rebuilt for today. And you can watch it work.
+Sold: Tissot Heritage Visodate T019430B, from 2014.
 
-It's a Tissot Heritage Visodate from 2014, reference T019430B. The white dial carries the old Tissot logo, with day and date at three. Turn it over and there's glass on the back, so you'll see the ETA 2836-2 and its gold-coloured rotor.
+It's the 1953 Visodate, rebuilt at 40 mm with the old Tissot logo on a white dial. My favourite side? The back. There's glass on it, so you can watch the ETA 2836-2 and its gold-coloured rotor swing around every time you move your wrist. It's leaving on its original black leather strap. Thank you for the trust.
 
-I've had it serviced and it keeps time. The 40 mm steel case hasn't been polished, and it's still on its original black leather strap.
+You'll find more unpolished vintage watches on the website in my profile.
 
-Price and details on unpolished.cz, link in bio.
-
-Tissot Heritage Visodate z roku 2014, moderní návrat k modelu z roku 1953. Automat ETA 2836-2 za proskleným víčkem, servisované, drží čas. Cena a detaily na unpolished.cz, odkaz v biu.
+Prodáno: Tissot Heritage Visodate z roku 2014, automat ETA 2836-2 za proskleným víčkem. Děkuji za důvěru, další kusy najdete na webu v profilu.
 
 #tissot #tissotvisodate #vintagewatches
