@@ -5,17 +5,12 @@ import { Button } from "@/components/ui/Button";
 import { SectionDivider } from "@/components/SectionDivider";
 import { WatchGrid } from "@/components/WatchGrid";
 import { ViewAllWatchesCard } from "@/components/ViewAllWatchesCard";
-import { HeroVideo } from "@/components/HeroVideo";
+import { HeroWatch3D } from "@/components/HeroWatch3D";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import type { Watch } from "@/lib/schema";
 import type { Locale } from "@/lib/i18n/locale";
 import { Localized } from "@/components/Localized";
-
-// Zvýš pri každom novom renderi hero média, aby prehliadače nenačítali starú verziu z cache.
-const HERO_MEDIA = "/hero/watch";
-const HERO_VERSION = "v4";
-const heroSrc = (theme: "light" | "dark", ext: "webp" | "mp4" | "png" | "shadow.png") => `${HERO_MEDIA}-${theme}.${HERO_VERSION}.${ext}`;
 
 export default function Home() {
   const available = getHomepageWatches();
@@ -42,8 +37,8 @@ function HomeContent({
 
   return (
     <div>
-      {/* Hero */}
-      <section>
+      {/* Hero — čierne štúdio v oboch témach, aby 3D hodinky plynulo prešli do pozadia */}
+      <section className="hero-black bg-white text-ink">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           <div className="flex flex-col items-start gap-4 text-left order-2 lg:order-1">
             <h1 className="hero-reveal-text font-serif text-32 lg:text-48 leading-tight" style={{ animationDelay: "0.35s" }}>
@@ -57,50 +52,12 @@ function HomeContent({
             </Button>
           </div>
           <div className="hero-reveal relative aspect-square order-1 lg:order-2">
-          {/* Tmavá fotka má tieň len o pár úrovní pod pozadím a video ho rozbije na schodíky,
-              preto je v tmavom režime tieň samostatná hladká vrstva pod maskovanými hodinkami. */}
-          <div
-            aria-hidden="true"
-            className="theme-img-dark absolute inset-0 bg-no-repeat bg-[length:100%_100%]"
-            style={{ backgroundImage: `url(${heroSrc("dark", "shadow.png")})` }}
-          />
-          <div
-            className="hero-masked absolute inset-0"
-            style={
-              {
-                "--hero-mask-light": `url(${heroSrc("light", "png")})`,
-                "--hero-mask-dark": `url(${heroSrc("dark", "png")})`,
-              } as React.CSSProperties
-            }
-          >
-            <Image
-              src={heroSrc("light", "webp")}
+            <HeroWatch3D
               alt={dict.home.heroAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="theme-img-light object-cover"
+              label={dict.home.hero3dLabel}
+              strapLabel={dict.home.hero3dStrapLabel}
+              straps={dict.home.hero3dStraps}
             />
-            <Image
-              src={heroSrc("dark", "webp")}
-              alt={dict.home.heroAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="theme-img-dark object-cover"
-            />
-            {/* Video so sekundovou ručičkou — prvá snímka je zhodná s fotkou pod ním */}
-            <div className="absolute inset-0 motion-reduce:hidden">
-              <HeroVideo
-                src={heroSrc("light", "mp4")}
-                className="theme-img-light absolute inset-0 h-full w-full object-cover"
-              />
-              <HeroVideo
-                src={heroSrc("dark", "mp4")}
-                className="theme-img-dark absolute inset-0 h-full w-full object-cover"
-              />
-            </div>
-          </div>
           </div>
         </div>
       </section>

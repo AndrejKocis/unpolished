@@ -31,23 +31,13 @@
   --sold: #7a7a7a;
 }
 
-/* Hero hodinky: statická maska (hodinky + tieň) – okolo nich presvitá pozadie stránky. */
-.hero-masked {
-  --hero-mask: var(--hero-mask-light);
-  -webkit-mask-image: var(--hero-mask);
-  mask-image: var(--hero-mask);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hero-masked {
-    --hero-mask: var(--hero-mask-dark);
-  }
-}
-:root[data-theme="dark"] .hero-masked {
-  --hero-mask: var(--hero-mask-dark);
+/* Úvodná sekcia s 3D hodinkami je čierna v oboch témach. */
+.hero-black {
+  --white: #000000;
+  --paper: #111111;
+  --ink: #f4f4f4;
+  --ink-muted: #9a9a9a;
+  --line: #2a2a2a;
 }
 
 /* Obrázky, ktoré majú samostatnú verziu pre svetlý a tmavý režim. */

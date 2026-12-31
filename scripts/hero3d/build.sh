@@ -1,0 +1,7 @@
+#!/bin/sh
+# Zostaví 3D hodinky pre úvodnú stránku. Potrebuje three@0.188.0 a esbuild (nie sú závislosťou webu):
+#   npm install --prefix /tmp/hero3d three@0.188.0 esbuild && NODE_PATH=/tmp/hero3d/node_modules sh scripts/hero3d/build.sh
+# Pri zmene zvýš číslo verzie súborov tu, vo viewer.js aj v components/HeroWatch3D.tsx, aby prehliadače nenačítali staré.
+set -e
+cd "$(dirname "$0")"
+"$NODE_PATH/.bin/esbuild" viewer.js --bundle --minify --format=esm --loader:.webp=binary --outfile=../../public/hero/3d/viewer.v1.js
