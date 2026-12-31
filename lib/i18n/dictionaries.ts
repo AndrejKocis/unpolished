@@ -50,7 +50,7 @@ const sk = {
     heroAlt: "Vintage hodinky s nelešteným puzdrom",
     hero3dLabel: "Longines Conquest Calendar v 3D s aktuálnym časom, otáčajte potiahnutím alebo šípkami",
     hero3dStrapLabel: "Ťah alebo remienok",
-    hero3dStraps: { tah: "Oceľový ťah", koza: "Hladká koža", brus: "Brúsená koža" },
+    hero3dStraps: { tah: "Oceľový ťah", koza: "Hladká koža" },
     lugsAlt: "Detail neleštených lugov — Longines Ultra-Chron",
     trust: [
       "Overené odborníkom",
@@ -341,7 +341,7 @@ const en: Dictionary = {
     heroAlt: "Vintage watch with an unpolished case",
     hero3dLabel: "Longines Conquest Calendar in 3D showing the current time, drag or use arrow keys to rotate",
     hero3dStrapLabel: "Bracelet or strap",
-    hero3dStraps: { tah: "Steel bracelet", koza: "Smooth leather", brus: "Suede" },
+    hero3dStraps: { tah: "Steel bracelet", koza: "Smooth leather" },
     lugsAlt: "Close-up of unpolished lugs — Longines Ultra-Chron",
     trust: [
       "Vetted by an expert",
@@ -629,7 +629,7 @@ const cs: Dictionary = {
     heroAlt: "Vintage hodinky s neleštěným pouzdrem",
     hero3dLabel: "Longines Conquest Calendar ve 3D s aktuálním časem, otáčejte tažením nebo šipkami",
     hero3dStrapLabel: "Tah nebo řemínek",
-    hero3dStraps: { tah: "Ocelový tah", koza: "Hladká kůže", brus: "Broušená kůže" },
+    hero3dStraps: { tah: "Ocelový tah", koza: "Hladká kůže" },
     lugsAlt: "Detail neleštěných oušek — Longines Ultra-Chron",
     trust: [
       "Ověřeno odborníkem",

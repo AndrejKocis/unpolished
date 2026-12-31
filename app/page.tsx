@@ -37,10 +37,10 @@ function HomeContent({
 
   return (
     <div>
-      {/* Hero — čierne štúdio v oboch témach, aby 3D hodinky plynulo prešli do pozadia */}
-      <section className="hero-black bg-white text-ink">
+      {/* Hero — 3D hodinky na pozadí stránky, plátno siaha po okraje sekcie */}
+      <section className="relative overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          <div className="flex flex-col items-start gap-4 text-left order-2 lg:order-1">
+          <div className="relative z-10 flex flex-col items-start gap-4 text-left order-2 lg:order-1">
             <h1 className="hero-reveal-text font-serif text-32 lg:text-48 leading-tight" style={{ animationDelay: "0.35s" }}>
               {dict.home.heroTitle}
             </h1>
@@ -51,7 +51,7 @@ function HomeContent({
               {dict.home.heroCta}
             </Button>
           </div>
-          <div className="hero-reveal relative aspect-square order-1 lg:order-2">
+          <div className="relative order-1 lg:static lg:order-2">
             <HeroWatch3D
               alt={dict.home.heroAlt}
               label={dict.home.hero3dLabel}
