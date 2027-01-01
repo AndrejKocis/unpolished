@@ -1,4 +1,4 @@
-// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v5.js, kaliber.v2.js a omega.v1.js
+// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v6.js, kaliber.v3.js a omega.v1.js
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';import path from './path.json';import {strap,restL,LEN,SB} from './strap.js';import dial from './assets/dial_patina.webp';import mCol from './assets/m_col.webp';import mN from './assets/m_n.webp';import mMr from './assets/m_mr.webp';import kH from './assets/k_h.webp';import sH from './assets/s_h.webp';
 // el = celá plocha plátna, kotva = štvorec, do ktorého sa hodinky zmestia a vystredia
@@ -251,7 +251,7 @@ const lupa=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.ShaderMaterial(
 function zavesFarba(){return new THREE.Color();}
 const zaves=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshBasicMaterial({transparent:true,opacity:0,toneMapped:false,depthWrite:false,depthTest:false}));zaves.visible=false;zaves.renderOrder=1;scene.add(zaves);
 const Qo=new THREE.Quaternion(),qe=new THREE.Euler(0,0,0,'ZXY'),qa=new THREE.Quaternion(),pv=new THREE.Vector3();
-async function strojcek(c){const {kaliber}=await import(base+'kaliber.v2.js');if(koniec)return;const k=await kaliber({THREE,r,M,boxuv,svetlo:lampa,mensie:malo,pokoj,snimok:ram});if(koniec)return;
+async function strojcek(c){const {kaliber}=await import(base+'kaliber.v3.js');if(koniec)return;const k=await kaliber({THREE,r,M,boxuv,svetlo:lampa,mensie:malo,pokoj,snimok:ram});if(koniec)return;
  // vrúbkovaná časť krúžku patrí deklu, vonkajší lem ostáva na puzdre
  // vnútorné konce koncoviek ťahu by pod strojčekom prečnievali; v zatvorenom puzdre ich nebolo vidno
  for(const m of kon){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.hypot(p.getX(i),p.getY(i))<1.5)p.setZ(i,Math.max(p.getZ(i),-.30));p.needsUpdate=true;}

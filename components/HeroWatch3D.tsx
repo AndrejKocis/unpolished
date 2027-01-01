@@ -27,7 +27,7 @@ type ViewerModule = {
 };
 
 // Predpripravený balík (three.js + hodinky), zdroj a zostavenie: scripts/hero3d.
-const VIEWER_URL = "/hero/3d/viewer.v5.js";
+const VIEWER_URL = "/hero/3d/viewer.v6.js";
 const MODEL_URL = "/hero/3d/model.v2.glb";
 const DATA_URLS = [
   MODEL_URL,

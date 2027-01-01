@@ -1,4 +1,4 @@
-// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v2.js
+// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v3.js
 // Vrchné vrstvy sú tie isté ako na úvodnej stránke (kaliber.js), spodné (most barela, barel s pružinou, stredové koleso, doska s vybraniami) sú tu.
 // Ich rozloženie je odčítané z fotiek rozobratých kalibrov 19AS. Dielik = 12,65 mm / 293.
 import * as THREE from 'three';import {kaliber} from './kaliber.js';import {DEJE,hodnoty,amplituda,us} from './poruchy.js';
@@ -94,7 +94,7 @@ let natoc=0;
 const NB=malo?900:1700,stara=pasik(NB,'prstaraa',27,.8),kus=pasik(90,'prstaraa',27,.8),nova=pasik(NB,'pruz',27,.8),uzdaS=pasik(80,'prstaraa',24,1.3),uzdaN=pasik(80,'pruz',24,1.3);
 // ---------- korunka: hriadeľ vedie pod stredom strieborného kolesa, jeho pastorok (14 zubov) ho zospodu poháňa; zdvih: to isté pri pohľade dovnútra barela
 const zdvih=G(),korunka=G(),tocka=G();{const k=kopa();rot(k,[[.01,100],[2.4,101],[2.4,122],[6,123],[6,302],[4.6,304],[4.6,350]],'ocel',0,0,0,28);koleso(k,'ocel',17,14,5,163,183,0);koleso(k,'satin',15,18,2.4,138,160,0);
- {const o=[];for(let i=0;i<40;i++)for(const[q,a]of[[51.4,-.5],[51.4,-.2],[54,-.1],[54,.3],[51.4,.4]]){const u=(i+a)/40*TAU;o.push([q*Math.cos(u),q*Math.sin(u)]);}doska(k,o,352,396,'satin',{r:0,b:.8,boky:'satin'});}rot(k,[[51,396],[50.4,399.5],[46,402.5],[26,405.5],[.01,406.5]],'ocel',0,0,0,96);rot(k,[[14,344],[14,348],[46,349],[50.6,352]],'ocel',0,0,0,72);k.hotovo(tocka);korunka.add(tocka);korunka.rotation.x=-PI/2;korunka.position.set(-7,0,-9);zdvih.add(korunka);}
+ {const o=[];for(let i=0;i<28;i++)for(const[q,a]of[[51.4,-.5],[51.4,-.2],[54,-.1],[54,.3],[51.4,.4]]){const u=(i+a)/28*TAU;o.push([q*Math.cos(u),q*Math.sin(u)]);}doska(k,o,352,396,'satin',{r:0,b:.8,boky:'satin'});}rot(k,[[51,396],[50.4,399.5],[46,402.5],[26,405.5],[.01,406.5]],'ocel',0,0,0,96);rot(k,[[14,344],[14,348],[46,349],[50.6,352]],'ocel',0,0,0,72);k.hotovo(tocka);korunka.add(tocka);korunka.rotation.x=-PI/2;korunka.position.set(-7,0,-9);zdvih.add(korunka);}
 const zapN=zap.clone(true),skrN=skrZ.clone(true);zdvih.add(zapN,skrN);zdvih.visible=false;K.grp.add(zdvih);
 // ---------- diely ako samostatné obaly: každý sa vie zdvihnúť a odložiť na svoje miesto
 const obal=(n,...o)=>{const g=G();g.name=n;K.grp.add(g);g.add(...o);diel[n]={g,n,sk:K.skrutky.filter(v=>v.vr===n),V:{value:0}};return g;},kl=K.kolesa;
@@ -116,6 +116,22 @@ const VL=(()=>{const{SN,ZV,TK,QX,QY,pruzina}=K.vlasok;pruzina(0);const e=Math.mi
  let mx=0;for(let i=0;i<=e;i++)mx=Math.max(mx,Math.hypot(W.U[i],W.V[i]));for(let i=0;i<=SN;i++){W.U[i]*=10.5/mx;W.V[i]*=10.5/mx;}return{X:W.U,Y:W.V,ok,d:0};})();
 K.nastav({ohyb:VL});
 const trhlina=znacka(9,1.1,0xe0457f);bub.add(trhlina);
+// prasknutie: n = napätie pred prasknutím (pulzujúca žiara a trhlina naprieč pásikom), t = čas po ňom (záblesk, lúče, tlaková vlna a úlomky)
+const snap=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{n:{value:0},t:{value:0},c:{value:0}},vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec2 u;uniform float n,t,c;float h(float i){return fract(sin(i*91.17)*4375.85);}
+ float us(vec2 p,vec2 a,vec2 b,float w){vec2 q=b-a;float k=clamp(dot(p-a,q)/dot(q,q),0.,1.);return smoothstep(w,w*.35,length(p-a-q*k));}
+ vec4 Q=vec4(0.);void na(vec3 f,float o){Q=vec4(f*o+Q.rgb*(1.-o),o+Q.a*(1.-o));}
+ void main(){float d=length(u),a=atan(u.y,u.x);vec3 R=vec3(.88,.27,.50),W=vec3(1.,.985,.95);
+  na(R,n*(.62+.18*sin(c*(8.+12.*n)))*exp(-d*d/(10.+22.*n)));na(vec3(1.,.78,.45),n*n*.9*exp(-d*d/3.5));
+  // vlasová trhlina naprieč pásikom (v smere polomeru, os x), rastie spolu s napätím
+  float L=4.2*clamp(n*1.4-.4,0.,1.),y=(abs(fract(u.x*.9+.2)-.5)-.25)*1.5+.35*sin(u.x*2.3),w=.30*(1.-.75*abs(u.x)/(L+.01));na(vec3(.05,.02,.03),smoothstep(w+.12,w,abs(u.y-y))*step(abs(u.x),L)*step(t,0.)*step(.01,L));
+  if(t>0.&&t<1.){float e=1.-pow(1.-t,3.),b=1.-t;
+   float q=32.*e;na(R,smoothstep(.9,.2,abs(d-q*1.45))*b*b*.8);na(W,smoothstep(1.5*b+.3,0.,abs(d-q))*b*b);
+   float l=pow(abs(sin(a*5.+.7))*.55+abs(sin(a*8.+2.1))*.45,26.);na(W,l*smoothstep(5.+34.*e,2.+8.*e,d)*smoothstep(26.*e-3.,26.*e+5.,d+7.)*b*b);
+   na(W,min(1.,1.35*exp(-d*d/(14.+420.*e))*pow(b,5.)));
+   // drobné oceľové úlomky: pri otáčaní sa na okamih zalesknú
+   for(int i=0;i<11;i++){float k=float(i),g=6.283*(k+.9*h(k))/11.,r=(9.+34.*h(k+7.))*e,m=(.7+1.5*h(k+3.)),g2=g+(h(k+5.)-.5)*16.*t;vec2 x=vec2(cos(g),sin(g))*r,v=vec2(cos(g2),sin(g2))*m;na(mix(vec3(.20,.18,.17),vec3(.97),pow(abs(sin(g2*1.5+k)),6.)),us(u,x-v,x+v,.42)*smoothstep(1.,.6,t)*smoothstep(0.,.05,t));}}
+  gl_FragColor=vec4(Q.rgb/max(Q.a,.001),Q.a);}`}));snap.renderOrder=13;snap.visible=false;bub.add(snap);
 // ---------- svetlo v škárach: pre každý stav rozobratia sa z výšky dielov vypočíta, koľko svetla sa kam dostane
 const N=STAVY.length,AZ=malo?768:1024,ao=new THREE.WebGLArrayRenderTarget(AZ,AZ,N,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
 const U={uAo:{value:ao.texture},uK:{value:new THREE.Vector3(0,0,0)},uRz:{value:1},uFi:{value:0},uInv:{value:new THREE.Matrix4()},uBl:{value:.34},uSp:{value:0},stred:{value:new THREE.Vector3()}};
@@ -186,8 +202,9 @@ function umiestni(H){
  // pohľad dovnútra barela: kolesá, korunka a barel sú zdvihnuté nad vyblednutý strojček, horná stena barela a naťahovacie koleso sú priehľadné
  const nt=us(0,1,H.nat),pr=nt>0;zdvih.visible=H.kor>.01;zdvih.position.z=300*H.nat;korunka.position.y=230*(1-H.kor);tocka.rotation.z=natoc*36/14;zapN.visible=skrN.visible=pr;zapN.rotation.z=.06*Math.abs(Math.sin(natoc*9));for(const m of matZ)m.opacity=us(0,.6,H.kor);
  for(const m of matV){m.opacity=1-nt;m.depthWrite=!pr;}vrch.visible=nt<.99;vrch.traverse(m=>{if(m.isMesh){m.renderOrder=pr?5:diel.bar.pred;m.castShadow=!pr;}});
- for(const m of matR){m.opacity=1-.76*nt;m.depthWrite=!pr;}diel.rat.g.traverse(m=>{if(m.isMesh){m.renderOrder=pr?6:0;m.castShadow=!pr;}});diel.cw.g.traverse(m=>{if(m.isMesh)m.renderOrder=pr?2:0;});
+ for(const m of matR){m.opacity=1-(.76+.14*H.jas)*nt;m.depthWrite=!pr;}diel.rat.g.traverse(m=>{if(m.isMesh){m.renderOrder=pr?6:0;m.castShadow=!pr;}});diel.cw.g.traverse(m=>{if(m.isMesh)m.renderOrder=pr?2:0;});
  trhlina.visible=H.trh>.01;if(trhlina.visible){const o=RA+ULOM*PI0,a=UH-(N1-ULOM)*TAU;trhlina.position.set(o*Math.cos(a),o*Math.sin(a),2);trhlina.material.opacity=H.trh;trhlina.scale.setScalar(1+1.3*(1-H.trh));}
+ snap.visible=pr&&(H.nap>.01||H.pra>0&&H.pra<1);if(snap.visible){const o=RA+ULOM*PI0,a=UH-(N1-ULOM)*TAU,x=snap.material.uniforms;snap.position.set(o*Math.cos(a),o*Math.sin(a),3);snap.rotation.z=a;x.n.value=H.nap;x.t.value=H.pra;x.c.value=cas;}
  zap.rotation.z=.16*H.zap;
  // nástroje pri vlásku
  const i=VL.ok,zx=K.vlasok.QX[i],zy=K.vlasok.QY[i],j=i+Math.round(K.vlasok.SN/K.vlasok.ZV*.14),vz=1-H.pin;pinA.visible=pinB.visible=H.pin>.01;

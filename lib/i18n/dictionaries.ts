@@ -282,7 +282,7 @@ const sk = {
           sign: "Korunka sa točí, hodinky stoja",
           steps: [
             { title: "Naťahovanie korunkou", text: "Korunka točí cez malý pastorok strieborným kolesom a to naťahovacím kolesom na barele. Hriadeľ navíja pružinu závit po závite a západka nedovolí kolesu vrátiť sa." },
-            { title: "Pružina praskla", text: "Stará pružina je unavená a pri naťahovaní môže povoliť. Praskne blízko hriadeľa, kde je ohyb najostrejší, a zvyšok sa prudko rozvinie k stene barela. Tu je to spomalené." },
+            { title: "Pružina praskla", text: "Stará pružina je unavená a pri naťahovaní môže povoliť. Blízko hriadeľa, kde je ohyb najostrejší, sa objaví trhlina, pružina praskne a zvyšok sa prudko rozvinie k stene barela. Tu je to spomalené." },
             { title: "Korunka sa točí naprázdno", text: "Na hriadeli ostal len krátky kus, ktorý už nič nedrží. Korunka sa dá točiť donekonečna, amplitúda klesla na nulu a rezerva chodu je preč." },
             { title: "Cesta k barelu", text: "Hnacia pružina je v bareli úplne naspodku. Treba sa k nej dostať cez rotor, náťah, zotrvačku aj celý prevod." },
             { title: "Otvorenie barela", text: "Barel sa otočí a zloží sa viečko. Pružina praskla blízko stredu: krátky kus ostal na hriadeli, zvyšok sa rozvinul k stene." },
@@ -661,7 +661,7 @@ const en: Dictionary = {
           sign: "The crown turns, the watch stands still",
           steps: [
             { title: "Winding with the crown", text: "Through a small pinion the crown turns the silver wheel, which turns the ratchet wheel on the barrel. The arbor winds the spring coil by coil, and the click keeps the wheel from turning back." },
-            { title: "The mainspring snaps", text: "An old mainspring is tired and can give way during winding. It breaks near the arbor, where the bend is sharpest, and the rest whips out against the barrel wall. Shown here in slow motion." },
+            { title: "The mainspring snaps", text: "An old mainspring is tired and can give way during winding. A crack opens near the arbor, where the bend is sharpest, the spring snaps and the rest whips out against the barrel wall. Shown here in slow motion." },
             { title: "The crown turns freely", text: "Only a short piece is left on the arbor and it holds nothing. The crown turns forever, the amplitude has dropped to zero and the power reserve is gone." },
             { title: "Getting to the barrel", text: "The mainspring sits in the barrel, at the very bottom. The rotor, winding, balance and the whole gear train have to come out first." },
             { title: "Opening the barrel", text: "The barrel is turned over and its lid comes off. The spring broke near the centre: a short piece stayed on the arbor, the rest uncoiled against the wall." },
@@ -1038,7 +1038,7 @@ const cs: Dictionary = {
           sign: "Korunka se točí, hodinky stojí",
           steps: [
             { title: "Natahování korunkou", text: "Korunka otáčí přes malý pastorek stříbrným kolem a to natahovacím kolem na barelu. Hřídel navíjí pero závit po závitu a západka nedovolí kolu vrátit se." },
-            { title: "Pero prasklo", text: "Staré pero je unavené a při natahování může povolit. Praskne blízko hřídele, kde je ohyb nejostřejší, a zbytek se prudce rozvine ke stěně barelu. Tady je to zpomalené." },
+            { title: "Pero prasklo", text: "Staré pero je unavené a při natahování může povolit. Blízko hřídele, kde je ohyb nejostřejší, se objeví trhlina, pero praskne a zbytek se prudce rozvine ke stěně barelu. Tady je to zpomalené." },
             { title: "Korunka se točí naprázdno", text: "Na hřídeli zůstal jen krátký kus, který už nic nedrží. Korunkou jde točit donekonečna, amplituda klesla na nulu a rezerva chodu je pryč." },
             { title: "Cesta k barelu", text: "Hnací pero je v barelu úplně vespod. Je třeba se k němu dostat přes rotor, nátah, setrvačku i celý převod." },
             { title: "Otevření barelu", text: "Barel se otočí a sundá se víčko. Pero prasklo blízko středu: krátký kus zůstal na hřídeli, zbytek se rozvinul ke stěně." },

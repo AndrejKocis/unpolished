@@ -4,6 +4,6 @@
 # Pri zmene zvýš číslo verzie súborov tu, vo viewer.js aj v components/HeroWatch3D.tsx, aby prehliadače nenačítali staré.
 set -e
 cd "$(dirname "$0")"
-for f in viewer.js:viewer.v5.js kaliber.js:kaliber.v2.js ryba.js:ryba.v1.js seamaster/omega.js:omega.v1.js servis.js:servis.v2.js; do
+for f in viewer.js:viewer.v6.js kaliber.js:kaliber.v3.js ryba.js:ryba.v1.js seamaster/omega.js:omega.v1.js servis.js:servis.v3.js; do
   "$NODE_PATH/.bin/esbuild" "${f%%:*}" --bundle --minify --format=esm --loader:.webp=binary --loader:.bin=binary --outfile="../../public/hero/3d/${f##*:}"
 done
