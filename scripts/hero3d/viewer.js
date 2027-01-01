@@ -1,8 +1,8 @@
-// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v4.js, kaliber.v1.js a omega.v1.js
+// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v5.js, kaliber.v2.js a omega.v1.js
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';import path from './path.json';import {strap,restL,LEN,SB} from './strap.js';import dial from './assets/dial_patina.webp';import mCol from './assets/m_col.webp';import mN from './assets/m_n.webp';import mMr from './assets/m_mr.webp';import kH from './assets/k_h.webp';import sH from './assets/s_h.webp';
 // el = celá plocha plátna, kotva = štvorec, do ktorého sa hodinky zmestia a vystredia
-export function mount(el,{kotva=el,base='/hero/3d/',model=fetch(base+'model.v2.glb').then(o=>o.arrayBuffer()),onReady=()=>{},onError=()=>{},onOmega=null,onHodinky=()=>{},onDetail=()=>{}}={}){
+export function mount(el,{kotva=el,base='/hero/3d/',model=fetch(base+'model.v2.glb').then(o=>o.arrayBuffer()),onReady=()=>{},onError=()=>{},onOmega=null,onHodinky=()=>{},onDetail=()=>{},onOprava=()=>{}}={}){
 let koniec=false;const malo=matchMedia('(max-width:767px)').matches;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;el.append(r.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,1,80);
@@ -229,17 +229,29 @@ async function nacitajOmegu(){pyta=true;try{const {omega}=await import(base+'ome
  await nahraj(d);if(koniec)return;OM=m;vidnoH();uhol=0;onOmega();}catch(e){console.warn('Omega',e);}}
 const nahrate=new Set();
 // ---------- odskrutkovanie dekla: keď sa hodinky otočia chrbtom, otáčanie zastane, deklo sa vyskrutkuje a odsunie a pod ním beží kaliber.
-// f = 0 zavreté … 1 otvorené. Potom sa strojček rozoberie (rz = 0 zložený … 1 zotrvačka je pred kamerou): odloží sa rotor, kohútik a ukáže sa vlások.
+// f = 0 zavreté … 1 otvorené. Potom sa odskrutkuje a vyberie poistka rotora (poz) a strojček sa rozoberie (rz = 0 zložený … 1 zotrvačka je pred kamerou): odloží sa rotor, kohútik a ukáže sa vlások.
 // Nakoniec sa všetko vráti, deklo sa zaskrutkuje, z emblému vyskočí rybka a otáčanie pokračuje odtiaľ, kde prestalo. Ruka môže dej kedykoľvek prerušiť.
 const ER=[.55,-.75],OT=3.6,mk=x=>{x=cla(x,0,1);return x*x*(3-2*x);};
-let ZO=.47,ZR=.33,VEKO=[0,0,0],VEDLA=[0,0],KA=null,f=0,otvara=false,drzi=0,faz=0,rz=0,ryC=-1,rk=0,RY=null,dovoli=true,rucne=false,chrbat=0,odkial=new THREE.Quaternion(),beh=0;
-const kam={p:new THREE.Vector3(),q:new THREE.Quaternion()},bok={rotor:new THREE.Vector3(),skrutka:new THREE.Vector3()},Zo=new THREE.Vector3(0,0,1),RQ=new THREE.Quaternion(),rm=new THREE.Matrix4(),rn4=new THREE.Matrix4();
+let ZO=.47,ZR=.33,LUPA=[0,0,1,1,0],VEKO=[0,0,0],VEDLA=[0,0],KA=null,f=0,otvara=false,drzi=0,faz=0,rz=0,poz=0,ryC=-1,rk=0,RY=null,dovoli=true,rucne=false,chrbat=0,odkial=new THREE.Quaternion(),beh=0;
+const kam={p:new THREE.Vector3(),q:new THREE.Quaternion(),stred:new THREE.Vector3(),zv:1},bok={rotor:new THREE.Vector3(),skrutka:new THREE.Vector3(),poistka:new THREE.Vector3(),skrutkaP:new THREE.Vector3()},Zo=new THREE.Vector3(0,0,1),RQ=new THREE.Quaternion(),rm=new THREE.Matrix4(),rn4=new THREE.Matrix4();
 // zaves: keď sa zotrvačka zdvihne, všetko okrem nej ustúpi do farby stránky; zotrvačka sa kreslí až po ňom, takže ostáva jasná po celej ceste
 // SPOMAL: pred kamerou kmitá najprv skutočnou rýchlosťou (2,5 Hz), potom v spomalenom zábere na vlások. onDetail: 0 nič, 1 zotrvačka pred kamerou, 2 spomalený záber
 const SPOMAL=1/12;let tempo=1,detail=0;
+// Servisná ukážka po zábere na vlások trvá SERVIS sekúnd (t od jej začiatku): 0–5,5 impulzný kameň, 5,5–11,5 uhol zdvihu, potom pohľad zhora, beat error a pootočenie objímky.
+// V prvých dvoch častiach sa čas spomalí vždy, keď kameň prechádza vidlicou, inak by sa dotyk nedal postrehnúť. onDetail: 3 kameň, 4 uhol zdvihu, 5 beat error, 6 po prvom pootočení, 7 opravený
+// V slučke sa ukážka po uhle zdvihu (ROZDIEL) vráti k skladaniu. Beat error a jeho oprava idú len po opravit(): hodinky sa zrýchlene otvoria a rozoberú a ukážka preskočí rovno na odchýlku.
+// chcem: oprava čaká na vhodnú chvíľu, opr: prebieha, op: plynulý prechod medzi slučkou a opravou
+const SERVIS=29,ZAC=12,SPOMAL2=1/95,ROZDIEL=11.8;let sv=0,chcem=false,opr=false,op=0;
+function opravit(){if(pokoj||chcem||opr)return;chcem=true;onOprava(true);}
+function zacniOpravu(){const t=faz===2?drzi-ZAC:-1;if(hod!=='longines'||hv||ryC>=0||(f>0&&!otvara&&faz===2&&rz>0)||(otvara&&faz===2&&drzi>7&&t<0)||t>ROZDIEL)return;
+ if(f===0){KA.pusti();odkial.copy(watch.quaternion);faz=drzi=beh=0;}else if(faz>2||!otvara){faz=poz>0?1:0;drzi=0;}
+ chcem=rucne=back=dovoli=false;otvara=opr=true;}
+// lupa: pri ukážke prekryje všetko mimo kruhu farbou stránky
+const lupa=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{farba:{value:zavesFarba()},r:{value:.36},o:{value:0}},vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 p;uniform vec3 farba;uniform float r,o;void main(){float a=smoothstep(r*.86,r,length(p))*o;gl_FragColor=vec4(farba,a);\n#include <colorspace_fragment>\n}'}));lupa.visible=false;lupa.renderOrder=20;lupa.frustumCulled=false;scene.add(lupa);
+function zavesFarba(){return new THREE.Color();}
 const zaves=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshBasicMaterial({transparent:true,opacity:0,toneMapped:false,depthWrite:false,depthTest:false}));zaves.visible=false;zaves.renderOrder=1;scene.add(zaves);
 const Qo=new THREE.Quaternion(),qe=new THREE.Euler(0,0,0,'ZXY'),qa=new THREE.Quaternion(),pv=new THREE.Vector3();
-async function strojcek(c){const {kaliber}=await import(base+'kaliber.v1.js');if(koniec)return;const k=await kaliber({THREE,r,M,boxuv,svetlo:lampa,mensie:malo,pokoj,snimok:ram});if(koniec)return;
+async function strojcek(c){const {kaliber}=await import(base+'kaliber.v2.js');if(koniec)return;const k=await kaliber({THREE,r,M,boxuv,svetlo:lampa,mensie:malo,pokoj,snimok:ram});if(koniec)return;
  // vrúbkovaná časť krúžku patrí deklu, vonkajší lem ostáva na puzdre
  // vnútorné konce koncoviek ťahu by pod strojčekom prečnievali; v zatvorenom puzdre ich nebolo vidno
  for(const m of kon){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.hypot(p.getX(i),p.getY(i))<1.5)p.setZ(i,Math.max(p.getZ(i),-.30));p.needsUpdate=true;}
@@ -249,7 +261,7 @@ async function strojcek(c){const {kaliber}=await import(base+'kaliber.v1.js');if
  const uz=new Set(),sviet=(g,d)=>g.traverse(m=>{if(m.isMesh&&!uz.has(m.material)){uz.add(m.material);k.osvetli(m.material,d);}});
  k.veko.add(cast(B));const lem=cast(A);k.veko.visible=lem.visible=false;c.add(vnutro,k.veko,lem);
  const ro=[];k.rotor.traverse(m=>{if(m.isMesh){m.material=m.material.clone();ro.push(m);}});ro.forEach(m=>hotove.delete(m));rezy([k.rotor],null,'longines');sviet(k.rotor,'rotor');
- const vm=new Map();for(const g of k.volne)g.traverse(m=>{if(m.isMesh){if(!vm.has(m.material))vm.set(m.material,m.material.clone());m.material=vm.get(m.material);hotove.delete(m);}});rezy(k.volne,null,'longines');for(const g of k.volne)sviet(g,'volne');
+ for(const g of k.volne){const vm=new Map();g.traverse(m=>{if(m.isMesh){if(!vm.has(m.material))vm.set(m.material,m.material.clone());m.material=vm.get(m.material);hotove.delete(m);}});}rezy(k.volne,null,'longines');for(const g of k.volne)sviet(g,g.userData.druh||'volne');
  k.spodok=k.spodok.map(({material:m},i)=>[m,m.color.clone(),i?.25:.72]);for(const g of k.srdce)g.traverse(m=>{if(m.isMesh){m.renderOrder=m.isInstancedMesh?3:2;m.material.transparent=true;}});
  sviet(k.grp,'pevne');sviet(k.puzdro,'puzdro');
  const d=[];vnutro.traverse(m=>{if(m.isMesh){d.push(m);m.visible=false;}});tema();await r.compileAsync(vnutro,cam,scene);if(koniec)return;await nahraj(d);if(koniec)return;
@@ -265,24 +277,35 @@ function otvaranie(dt,n){const w=watch.getWorldQuaternion(qa),zad=-pv.set(0,0,1)
  if(pt.size&&f>0)rucne=true;if(zad<.5&&!otvara&&f===0)dovoli=true;
  chrbat=zad>(ruka&&n-ruka<900?.9:.985)&&!pt.size&&Math.abs(vx)+Math.abs(vy)<.01?chrbat+dt:0;
  if(!otvara&&f===0&&dovoli&&hod==='longines'&&!hv&&!(pr>.02)&&!back&&chrbat>(toc>.05?0:.35)){otvara=true;KA.pusti();dovoli=rucne=false;faz=drzi=beh=0;odkial.copy(watch.quaternion);}
+ if(chcem)zacniOpravu();op+=((opr?1:0)-op)*(1-Math.exp(-dt*5));const rt=opr?3:1;
  if(otvara){if(f>=1&&!pt.size){if(pokoj){if((drzi+=dt)>12)otvara=false;}
-   else if(faz===0){if((drzi+=dt)>3.4)faz=1;}else if(faz===1){if(rz>=1){faz=2;drzi=0;}}else if(faz===2){if((drzi+=dt)>16)faz=3;}else if(faz===3){if(rz<=0){faz=4;drzi=0;}}else if((drzi+=dt)>1.8)otvara=false;}
-  if(zad<.15||back)otvara=false;}
+   else if(faz===0){if((drzi+=dt*rt)>(opr?.4:3.4))faz=1;}else if(faz===1){if(rz>=1){faz=2;drzi=0;}}else if(faz===2){const t=drzi-ZAC;drzi+=dt*(t<2.4?rt:1);
+    // oba skoky sú v miestach, kde sa obraz nemení
+    if(opr){if(drzi>6.3&&t<0)drzi=ZAC;else if(t>2.4&&t<11)drzi=ZAC+11;}else if(t>=ROZDIEL&&t<SERVIS-2.6)drzi=ZAC+SERVIS-2.6;
+    if(drzi>16+SERVIS)faz=3;}else if(faz===3){if(poz<=0){faz=4;drzi=0;}}else if((drzi+=dt)>1.8)otvara=false;}
+  if((zad<.15&&!(opr&&f===0))||back)otvara=false;}
  // rybka: hodinky ostanú chrbtom, kým nedoskočí; ak ich ruka otočí, skok dobehne a emblém je aj tak v pôvodnom stave
  const plan=RY&&!otvara&&f>0&&!rucne&&!back&&zad>.3;rk=cla(rk+((plan||(ryC>=0&&ryC<RY.DLZKA-.9&&!rucne&&!back))?dt/1.8:-dt/1.5),0,1);
  if(ryC>=0){if(pt.size)rucne=true;ryC+=dt;ruka=n;RY.chod(ryC);if(!rucne&&!back){Qo.copy(ryC<RY.DLZKA-.9?kRybke(.86):odkial);watch.quaternion.slerp(Qo,1-Math.exp(-dt*2.6));}if(ryC>=RY.DLZKA+.5)ryC=-1;}
- if(f===0&&!otvara)return;
- if(!pokoj)rz=cla(rz+(otvara&&(faz===1||faz===2)?dt/12:-dt/(otvara?8.5:2)),0,1);
- f=pokoj?+otvara:cla(f+(otvara?dt:rz>0?0:-dt)/OT,0,1);if(f===0&&plan)ryC=0;beh+=dt;ruka=n;KA.vnutro.visible=KA.vlozka.visible=f>0;
+ if(f===0&&!otvara){if(opr){opr=false;onOprava(false);}return;}
+ if(!pokoj){const von=otvara&&(faz===1||faz===2);if(von&&poz<1)poz=cla(poz+dt*(opr?4:1)/6.5,0,1);else if(!von&&rz<=0)poz=cla(poz-dt/(otvara?4.5:1.2),0,1);else rz=cla(rz+(von?dt*(opr?4:1)/12:-dt/(otvara?8.5:2)),0,1);}
+ f=pokoj?+otvara:cla(f+(otvara?(opr?(f>0||zad>.5?dt*3:0):dt):poz>0?0:-dt)/OT,0,1);if(f===0&&plan)ryC=0;beh+=dt;ruka=n;KA.vnutro.visible=KA.vlozka.visible=f>0;
  // natočenie: hodinky sa pomaly kolíšu okolo osi pohľadu, aby sa rotor rozhýbal a odkryl zotrvačku; pri rozoberaní stoja, pred zatvorením sa natočia emblémom k nám
- if(!rucne&&!back){if(otvara){const k=pokoj?0:mk((beh-1)/3)*(1-mk(rz*6));qe.set((-5+7*Math.sin(beh*.55)*k)*D,PI+(8*Math.sin(beh*.43)*k)*D,(20+k*34*Math.sin((beh-1)*.95))*D);Qo.setFromEuler(qe);}else Qo.copy(plan?kRybke(.3):odkial);watch.quaternion.slerp(Qo,pokoj?1:1-Math.exp(-dt*(otvara?2.2:3)));}
- if(!pokoj){const h=faz===2?mk((drzi-3.4)/2.8)*(1-mk((drzi-12.4)/2.4)):0,ob=faz===2?mk((drzi-.5)/2.6)*(1-mk((drzi-13.2)/2.6)):0,pomaly=faz===2&&drzi>3&&drzi<13.4&&otvara,dn=faz===2&&otvara&&drzi<13.4?1+pomaly:0;
-  tempo+=((pomaly?SPOMAL:1)-tempo)*(1-Math.exp(-dt*2.6));if(dn!==detail)onDetail(detail=dn);watch.updateWorldMatrix(true,true);
-  {const d=4.7-2.5*h,o=d*.353,x=-.16*(1-h);kam.p.set((VEDLA[0]*h+x)*o,VEDLA[1]*(.4+.6*h)*o,cam.position.z-d);}   // posun uvoľní miesto popisu vľavo dole
-  kam.q.setFromEuler(qe.set(-.62+.34*h+.10*Math.sin(beh*.5),.20*Math.sin(beh*.37),.25*Math.sin(beh*.21)));
+ if(!rucne&&!back){if(otvara){const k=pokoj?0:mk((beh-1)/3)*(1-mk(poz*6));qe.set((-5+7*Math.sin(beh*.55)*k)*D,PI+(8*Math.sin(beh*.43)*k)*D,(20+k*34*Math.sin((beh-1)*.95))*D);Qo.setFromEuler(qe);}else Qo.copy(plan?kRybke(.3):odkial);watch.quaternion.slerp(Qo,pokoj?1:1-Math.exp(-dt*(otvara?(opr?4:2.2):3)));}
+ if(!pokoj){const t=faz===2?drzi-ZAC:-1,z=t>0?Math.max(ZAC,drzi-SERVIS):drzi;sv+=((otvara?1:0)-sv)*(1-Math.exp(-dt*6));   // z: čas pôvodného deja, počas ukážky stojí
+  const u=(a,d)=>mk((t-a)/d),zh=opr?u(11.3,1.9):0,kk=u(.1,2.2)*(1-u(SERVIS-2.2,2.2))*sv,
+   h=faz===2?mk((z-3.4)/2.8)*(1-mk((z-12.4)/2.4)):0,ob=faz===2?mk((z-.5)/2.6)*(1-mk((z-13.2)/2.6))*(1-zh):0,pomaly=faz===2&&z>3&&z<13.4&&otvara,
+   dn=!(faz===2&&otvara&&z<13.4)||(opr&&t<ROZDIEL)?0:t<.6||t>SERVIS-2.6?(t>SERVIS-2.6?0:1+pomaly):t<5.5?3:t<ROZDIEL?4:t<16.9?5:t<19.7?6:7;
+  tempo+=((pomaly?SPOMAL:1)-tempo)*(1-Math.exp(-dt*2.6));const pri=(1-op)*u(.5,1)*(1-u(11,.8))*(1-mk((KA.odStredu()-.5)/.7)),rych=tempo+(SPOMAL2-tempo)*pri;if(dn!==detail)onDetail(detail=dn);watch.updateWorldMatrix(true,true);
+  {const d=4.7-2.5*h,o=d*.353,x=-.16*(1-h);kam.p.set(((VEDLA[0]*(1-kk)+LUPA[0]*kk)*h+x)*o,(VEDLA[1]*(1-kk)+(LUPA[1]+(LUPA[4]-LUPA[1])*zh)*kk)*(.4+.6*h)*o,cam.position.z-d);const lm=LUPA[2]+(LUPA[3]-LUPA[2])*zh;kam.zv=1+(2.25*lm*(1-.27*zh)-1)*kk;kam.stred.set(-20,1.7,0).lerp(pv.set(KA.os[0]*.37,KA.os[1]*.37,12),zh).multiplyScalar(kk);
+   lupa.visible=kk>.01;lupa.position.copy(kam.p);lupa.material.uniforms.o.value=kk;lupa.material.uniforms.r.value=.5*o*(1.9-(1.9-.95*lm)*kk);lupa.material.uniforms.farba.value.copy(zaves.material.color);}   // posun uvoľní miesto popisu vľavo dole
+  {const e=1-kk;kam.q.setFromEuler(qe.set((-.62+.34*h)*(1-kk)-.14*kk*(1-zh)+.10*Math.sin(beh*.5)*e,.20*Math.sin(beh*.37)*e,.25*Math.sin(beh*.21)*(1-kk)));}
+  // os zotrvačky mieri pri ukážke presne do kamery, takže sa čiary, kameň aj výseč stretnú v jej strede
+  if(kk>0){pv.set(0,0,cam.position.z).sub(kam.p).normalize();tq.setFromUnitVectors(Zo,pv);kam.q.premultiply(qa.identity().slerp(tq,kk));}
   // ob: kohútik so zotrvačkou sa pred kamerou prevráti naruby, takže je zotrvačka navrchu a medzi jej ramenami vidno vlások
   kam.q.multiply(tq.setFromAxisAngle(Zo,.35*ob)).multiply(tq.setFromAxisAngle(X,PI*ob));for(const[m,c,t]of KA.spodok)m.color.copy(c).multiplyScalar(1-t*ob);   // spodok kohútika a páky je v tieni zotrvačky
-  KA.rozober(rz,kam,bok,tempo);
+  KA.rozober(rz,poz,kam,bok,rych);
+  if(t>-.5)KA.servis({kv:u(.3,1.4)*(1-u(SERVIS-2.4,1.2))*sv,zd:(1-op)*u(5.4,.9)*(1-u(10.9,.7))*sv,be:+opr*u(12,1)*(1-u(SERVIS-2.6,.8))*sv,zh:zh*(1-u(SERVIS-2.4,1.8))*sv,na:+opr*u(14.4,1.1)*(1-u(21.1,.8))*sv,tl:.36*Math.max(kk,zh*(1-u(SERVIS,2.4)))*sv,stoj:+opr*u(13.3,1)*(1-u(22.6,1.4)),toc:opr*(.89*u(15.6,1.2)+.11*u(18.6,.9)),pust:opr*(.89*u(16.9,1.3)+.11*u(19.7,1.3))});
   const o=.92*mk((rz-.70)/.28);zaves.visible=o>0;zaves.material.opacity=o;zaves.position.z=kam.p.z-1;if(o>0&&!zaves.userData.farba){zaves.userData.farba=true;zaves.material.color.setStyle(getComputedStyle(document.body).backgroundColor);}}
  KA.blizko.value=.34*mk(f*1.2);scene.environmentRotation.set(ER[0]*mk(f*1.2),ER[1]*mk(f*1.2),0);
  KA.chod(Date.now()/1000%3600,dt);
@@ -313,11 +336,12 @@ function priblizenie(dt,n){const v=!!kur&&nadHodinkami();
  if(pokoj){pr=+nad;prv=0;}else{const o=6.5;prv+=((nad-pr)*o*o-2*o*prv)*dt;pr=cla(pr+prv*dt,0,1);}
  if(nad)watch.quaternion.slerp(CELO,pokoj?1:1-Math.exp(-dt*8*pr));cam.position.z=kamera();
  // pri skrutke mostíka sa kamera priblíži a popri nej zamieri na zotrvačku; na počítači menej, aby puzdro nezašlo pod text
+ const qp=KA&&!pokoj?mk((poz-.02)/.2)*(1-mk((poz-.82)/.18))*(1-rkm()):0;if(qp>0){KA.mierPoistka(pv);cam.position.set(pv.x*qp*(malo?1:.35),pv.y*qp,cam.position.z*(1-.5*qp));return;}
  const q=KA&&!pokoj?mk((rz-.20)/.10)*(1-mk((rz-.54)/.15))*(1-rkm()):0;if(q>0){KA.mierSkrutka(pv);cam.position.set(pv.x*q*(malo?1:.2),pv.y*q,cam.position.z*(1-(malo?.42:.31)*q));}else cam.position.x=cam.position.y=0;}
 // záber je počítaný pre kotvu; plátno z neho ukazuje širší výrez, takže sa ťah pri otáčaní neoreže
 function size(z){zoom=Math.max(.35,Math.min(1.8,z));const w=el.clientWidth,h=el.clientHeight,a=el.getBoundingClientRect(),b=kotva.getBoundingClientRect();if(!w||!b.width)return;r.setSize(w,h);cam.aspect=b.width/b.height;pw=w;ph=h;kh=b.height;
  // vedľa hodiniek je miesto na odložené deklo len v širokom rozložení; inak ide pod ne a záber je o niečo širší
- if(b.left-a.left>b.width*.25){ZO=.47;ZR=.26;VEDLA=[.17,.03];VEKO=[-2.22,-1.38,.9];bok.rotor.set(2.15,1.35,.9);bok.skrutka.set(1.62,-.8,.9);}else{ZO=.62;ZR=.24;VEDLA=[.15,.13];VEKO=[-1.55,-2.35,.9];bok.rotor.set(1.55,2.35,.9);bok.skrutka.set(1.62,-.8,.9);}
+ if(b.left-a.left>b.width*.25){ZO=.47;ZR=.26;VEDLA=[.17,.03];LUPA=[Math.min(.12,.02+(a.right-b.right)/b.width),.03,1,.9,.11];VEKO=[-2.22,-1.38,.9];bok.rotor.set(2.15,1.35,.9);bok.skrutka.set(1.62,-.8,.9);bok.poistka.set(1.72,-.3,.9);bok.skrutkaP.set(1.62,-.58,.9);}else{ZO=.62;ZR=.24;VEDLA=[.15,.13];LUPA=[.07,.12,.84,.66,.29];VEKO=[-1.55,-2.35,.9];bok.rotor.set(1.55,2.35,.9);bok.skrutka.set(1.62,-.8,.9);bok.poistka.set(1.72,-.3,.9);bok.skrutkaP.set(1.62,-.58,.9);}
  cam.position.set(0,0,kamera());cam.setViewOffset(b.width,b.height,a.left-b.left,a.top-b.top,w,h);}
 // prepnutie svetlej a tmavej témy: vymenia sa odlesky
 function tema(){odrazy.uniforms.okolie.value=tmava()?.6:1;const n=tmava()?STU.tma:STU.svetlo,o=scene.environment;if(n===o)return;scene.environment=n;scene.traverse(m=>{if(m.isMesh&&m.material.envMap===o)m.material.envMap=n;});M.brus.envMap=n;zaves.userData.farba=false;}
@@ -328,18 +352,19 @@ function spusti(){bezi=true;last=ruka=performance.now();obraz(last);}
 function obraz(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  const e=1-Math.exp(-dt*(pt.size?22:5));turn(vx*e,vy*e);vx-=vx*e;vy-=vy*e;if(back){watch.quaternion.slerp(home,1-Math.exp(-dt*5));ruka=n;if(watch.quaternion.angleTo(home)<.01)back=false;}
  priblizenie(dt,n);
+ // plávanie musí byť hotové skôr, než sa z neho počíta miesto detailu pred kamerou; inak detail o snímku mešká a chveje sa
+ cas+=dt;if(!pokoj){const k=1-.8*pr;plav.rotation.set(.045*k*Math.sin(cas*.52),.06*k*Math.sin(cas*.37+1),.03*k*Math.sin(cas*.44+2));}
+ plav.position.y=(Y1+(pokoj?0:.12*Math.sin(cas*.6)))*(1-Math.max(pr,mk(f*1.3),rkm()))-.25*rkm()*(1-mk(f*1.5));
  if(KA)otvaranie(dt,n);
  // samočinné vodorovné otáčanie: celá otáčka za 24 s, začne chvíľu po zobrazení; ruka alebo kurzor ho zastaví a potom sa plynulo rozbehne
  if(pt.size||Math.abs(vx)+Math.abs(vy)>.002)ruka=n;const ciel=!pokoj&&n-ruka>900?Math.PI*2/24:0;toc+=(ciel-toc)*(1-Math.exp(-dt*(ciel?1.2:9)));if(toc>1e-4)turn(toc*dt,0);
  // zotrvačnosť rozopnutých koncov: pri otáčaní zaostávajú a dopružia
  if(dt){qi.copy(qp).invert().multiply(watch.quaternion);wx=cla(2*qi.x*Math.sign(qi.w||1)/dt,-6,6);qp.copy(watch.quaternion);lagv+=(-26*lag-4.2*lagv)*dt;lag=cla(lag+(lagv-wx*.8)*dt,-1.1,1.1);}
- cas+=dt;if(!pokoj){const k=1-.8*pr;plav.rotation.set(.045*k*Math.sin(cas*.52),.06*k*Math.sin(cas*.37+1),.03*k*Math.sin(cas*.44+2));}
- plav.position.y=(Y1+(pokoj?0:.12*Math.sin(cas*.6)))*(1-Math.max(pr,mk(f*1.3),rkm()))-.25*rkm()*(1-mk(f*1.5));
  watch.getWorldPosition(stred.value);if(vym)vymena(dt);else if(ST&&!pokoj&&!hv&&hod==='longines'&&!nad&&f===0&&ryC<0&&!pt.size&&(pas+=dt)>PAS){pas=0;vyber(mode==='tah'?'koza':'tah');}if(hv)vymenaH(dt);if(LG.visible)skin();if(OM?.grp.visible)OM.poloz(vlna);if(onOmega&&poKozi&&!pyta)nacitajOmegu();uhol+=toc*dt;if(uhol>=Math.PI*2&&striedaj&&!hv)hodinky(hod==='omega'?'longines':'omega',false);const t=new Date(),s=Math.floor((t.getSeconds()+t.getMilliseconds()/1000)*5)/5,m=t.getMinutes()+s/60,h=t.getHours()%12+m/60;Se.rotation.z=-s*6*D;Mi.rotation.z=-m*6*D;H.rotation.z=-h*30*D;if(OM){OM.Se.rotation.z=Se.rotation.z;OM.Mi.rotation.z=Mi.rotation.z;OM.H.rotation.z=H.rotation.z;}date(t.getDate());
  r.render(scene,cam);}
 const ro=new ResizeObserver(()=>size(zoom));ro.observe(el);ro.observe(kotva);
 // kreslí sa len vtedy, keď sú hodinky na obrazovke
 const io=new IntersectionObserver(([e])=>{cancelAnimationFrame(raf);if(e.isIntersecting&&!koniec){last=performance.now();raf=requestAnimationFrame(frame);}});io.observe(el);
-return{hodinky,watch,cam,kal:()=>KA&&{...KA,f,rz,faz,ryC,drzi,RY},snimka:()=>{r.render(scene,cam);return r.domElement.toDataURL('image/png');},
+return{hodinky,opravit,watch,cam,kal:()=>KA&&{...KA,f,rz,faz,ryC,drzi,RY},snimka:()=>{r.render(scene,cam);return r.domElement.toDataURL('image/png');},
  destroy(){koniec=true;cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();mq.removeEventListener('change',tema);scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const v of Object.values(m.material))if(v?.isTexture)v.dispose();m.material.dispose();}});r.dispose();r.forceContextLoss();r.domElement.remove();}};
 }

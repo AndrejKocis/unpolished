@@ -48,7 +48,7 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
   mat={nikel:K([.84,.845,.84],.34,{map:tex(C,true),bumpMap:tex(B),bumpScale:.8,anisotropy:.45,anisotropyRotation:.1}),rotor:K([.86,.865,.86],.30,{map:tex(rC,true),bumpMap:tex(rB),bumpScale:1.2,anisotropy:.85,anisotropyMap:smer}),
    hrana:K([.74,.73,.71],.14),pas:K([.80,.79,.77],.07),ocel,tmavy:K([.06,.055,.05],.5),dno:K([.42,.40,.37],.45),
    mosadz:K([.88,.63,.29],.3),svetla:K([.86,.69,.37],.28),zlato:K([.93,.68,.34],.2),med:K([.60,.36,.27],.34),
-   rubin:K([.25,.008,.13],.05,{metalness:0,clearcoat:1,clearcoatRoughness:.02,emissive:0x3a0424,emissiveIntensity:.5}),vlas:K([.66,.71,.80],.13,{envMapIntensity:1.5}),satin:K([.70,.71,.71],.33),
+   rubin:K([.25,.008,.13],.05,{metalness:0,clearcoat:1,clearcoatRoughness:.02,emissive:0x3a0424,emissiveIntensity:.5}),vlas:K([.66,.71,.80],.13,{envMapIntensity:1.5}),satin:K([.70,.71,.71],.33),plech:K([.86,.87,.88],.5),
    kryci:K([.80,.36,.50],.04,{metalness:0,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.42,depthWrite:false})};
  // ---------- geometria: diely s rovnakým materiálom sa spoja do jedného telesa
  const kopa=()=>{const d=new Map();return{pridaj(g,m,x=0,y=0,z=0,a=0){if(a)g.rotateZ(a);g.translate(x,y,z);if(g.index)g=g.toNonIndexed();if(!d.has(m))d.set(m,[]);d.get(m).push(g);},
@@ -76,6 +76,7 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
    const g=new THREE.ExtrudeGeometry(s,{depth:z1-z0,bevelEnabled:false,curveSegments:10});k.pridaj(g,m,0,0,z0);},
   otoc=(k,x,y)=>{const g=k.hotovo(new THREE.Group());g.position.set(x,y,0);grp.add(g);return g;};
  // ---------- pevné diely
+ const SLOT=-35;   // smer štrbiny objímky
  const P=kopa(),BX=-15,BY=-125,KOL=[-53.2,14,55];   // KOL: stred medzi kolíkmi regulácie od osi zotrvačky a jeho vzdialenosť
  rot(P,[[228,-9],[228,-1],[230,0],[290,0],[293,-3],[293,-26]],'nikel',0,0,0,180);rot(P,[[228.5,-8],[.01,-8]],'dno',0,0,0,90);
  // upínacie miesta strojčeka na okraji dosky a hriadeľ korunky
@@ -94,9 +95,15 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
  kamen(P,91,141,18.5,42,'hrana',5,.42);
  await snimok();
  // dno jamky s tromi nitmi, puzdro osi a prúžok ložiska priskrutkovaný v drážke
- rot(P,[[49,25],[49,30.1],[16.5,30.1]],'nikel',0,0,0,90);rot(P,[[16.5,29.6],[15.4,29.6]],'tmavy',0,0);rot(P,[[15.4,29],[15.4,31.2],[14.6,31.9],[9,31.9],[8,31]],'satin',0,0);rot(P,[[8,31.2],[5,31.2]],'tmavy',0,0);rot(P,[[5.4,28],[5.4,50]],'ocel',0,0);
+ rot(P,[[49,25],[49,30.1],[16.5,30.1]],'nikel',0,0,0,90);rot(P,[[16.5,29.6],[15.4,29.6]],'tmavy',0,0);rot(P,[[15.4,29],[15.4,31.2],[14.6,31.9],[9,31.9],[8,31]],'satin',0,0);rot(P,[[8,31.2],[8,24],[.01,24]],'tmavy',0,0);
  for(const a of[82,207,325]){const x=27*Math.cos(a*PI/180),y=27*Math.sin(a*PI/180);rot(P,[[8.8,30.2],[8.4,30.2]],'tmavy',x,y);rot(P,[[8.4,29],[8.4,31.4],[7.6,32],[.01,32.1]],'satin',x,y);}
- doska(P,[[60,-27],[38,-51],...kruh(17,-133,47,85,-73)],30.1,35.5,'nikel',{r:1.5,b:1,diery:[jama(69,-60,13)]});skrutka(P,69,-60,11.3,35.8,2.55);
+ // poistka rotora: pliešok v drážke, vidlicou na konci drží zárez na osi rotora. Pod ním je v drážke schodík so závitom, na ktorom leží.
+ doska(P,[[60,-27],[38,-51],...kruh(17,-133,47,85,-73)],30.1,32.3,'nikel',{r:1.5,b:.3,diery:[jama(69,-60,5.6)]});rot(P,[[5.8,30.2],[.01,30.2]],'tmavy',69,-60);
+ const KP=kopa(),KQ=kopa(),uv=(u,v)=>[u*.755+v*.656,v*.755-u*.656];   // uv: smer od osi rotora ku skrutke a kolmo naň
+ doska(KP,[[60,-27],uv(-1,17),uv(2.5,8),...kruh(4.2,55,-55).map(([x,y])=>uv(x,y)),uv(3,-7),uv(1,-13),[38,-51],...kruh(17,-133,47,85,-73)],32.4,35.6,'plech',{r:1.5,b:.8,boky:'ocel',diery:[jama(69,-60,13)]});
+ rot(KP,[[13.2,35],[13.2,33.4],[6,33.4],[6,32.5]],'tmavy',69,-60);
+ rot(KQ,[[.01,18],[4.6,18.6],...[...Array(13)].map((_,i)=>[i%2?5.4:4.7,19+i]),[5,32.5],[5,33.5],[11.3,33.5],[11.3,34.8],[10.9,35.5],[10.2,35.9],[5,35.96],[.01,35.98]],'ocel',0,0);KQ.pridaj(new THREE.BoxGeometry(22.2,2.3,.8),'tmavy',0,0,35.8,2.55);
+ const poistka=KP.hotovo(new THREE.Group()),skrP=KQ.hotovo(new THREE.Group());skrP.position.set(69,-60,0);poistka.userData.druh=skrP.userData.druh='poistka';grp.add(poistka,skrP);
  // pravý okraj: stĺpiky, skrutky a otvory so závitom
  rot(P,[[24,30.15],[.01,30.15]],'dno',147,-77);rot(P,[[14,30],[14,37],[13,38],[11.6,38],[11.2,36.5]],'satin',147,-77);cap(P,147,-77,10.6,40);skrutka(P,183,-85,13,30.2,.85);
  rot(P,[[14,30],[13.6,30.4],[12.4,30.2],[11.8,27]],'svetla',-55,203);rot(P,[[11.9,28],[11.5,18],[.01,18]],'tmavy',-55,203);rot(P,[[7.2,30.1],[6.3,29.2],[6.1,18],[.01,18]],'tmavy',-62,125);skrutka(P,-66,178,13,30,2.2);rot(P,[[11,30.15],[9,30.15]],'tmavy',55,208);cap(P,55,208,9,33.5);
@@ -147,8 +154,14 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
   stred=kol(0,0,'mosadz',66,80,5,2.5,5.5,5),tretie=kol(-68,37,'mosadz',62,75,5,14,17,5),stvrte=kol(-125,0,'mosadz',44,64,4,2,5,5),krokove=kol(-137,-67,'ocel',34,15,8,-6.4,-4.8,4),
   strieb=(()=>{const k=kopa();koleso(k,'satin',59,28,7.5,8,12.5,0);rot(k,[[41,12.6],[40,12.6]],'tmavy',0,0);for(const s of[-1,1])skrutka(k,s*21,2*s,10.5,13,.5+s*.6);rot(k,[[6,12],[6,40.6],[5,41.6],[.01,41.8]],'ocel',0,0,0,24);return otoc(k,-7,117);})(),
   medene=(()=>{const k=kopa();koleso(k,'med',75,36,7.5,8,12.5,0);skrutka(k,0,0,21,17,1.9);return otoc(k,97,45);})(),jemne=kol(91,141,'med',51.5,96,2.6,20,25,0);
- // kotva s dvoma rubínovými paletami
- const kotva=(()=>{const k=kopa();doska(k,[[-22,42],[-13,43],[-2,20],[8,7],[22,2],[52,9],[54,3],[24,-6],[8,-10],[-10,-7],[-40,11],[-44,18],[-18,10],[-10,18]],-6.6,-4.6,'ocel',{r:2,b:.3,boky:'ocel'});for(const[x,y,a]of[[-18,45,2],[-44,16,.2]])k.pridaj(new THREE.BoxGeometry(9,4,2.4),'rubin',x,y,-5.6,a);return otoc(k,-87,-119);})();
+ // kotva s dvoma rubínovými paletami a vidlicou, do ktorej vchádza impulzný kameň zotrvačky. Smer vidlice je spojnica čapov kotvy a zotrvačky.
+ // KR: vzdialenosť kameňa od osi, LIFT: polovica uhla zdvihu (50° pre 19AS), PSI: smer od zotrvačky ku kotve
+ const KR=15.2,LIFT=25*PI/180,VX=BX+87,VY=BY+119,PSI=Math.atan2(-VY,-VX),vid=(a,l,...r)=>{const d=Math.hypot(VX,VY),c=VX/d,s=VY/d;return[a*c-l*s,a*s+l*c,...r];},
+  urobKotvu=()=>{const k=kopa();doska(k,[[-22,42],[-13,43],[-2,20],[8,7],vid(22,2.5),vid(47,2.6),vid(52.5,5.4),vid(57.5,7.6,1),vid(61.2,6.9,.5),vid(57.9,2.35,.2),vid(54,2.35,.5),vid(54,-2.35,.5),vid(57.9,-2.35,.2),vid(61.2,-6.9,.5),vid(57.5,-7.6,1),vid(52.5,-5.4),vid(47,-2.6),vid(22,-2.5),[8,-10],[-10,-7],[-40,11],[-44,18],[-18,10],[-10,18]],-6.6,-4.6,'ocel',{r:2,b:.3,boky:'ocel'});
+   for(const[x,y,a]of[[-18,45,2],[-44,16,.2]])k.pridaj(new THREE.BoxGeometry(9,4,2.4),'rubin',x,y,-5.6,a);rot(k,[[.01,-8.4],[2,-8.4],[2.6,-7.8],[2.6,-3.4],[2,-2.8],[.01,-2.8]],'ocel',0,0,0,24);return k.hotovo(new THREE.Group());},
+  // natočenie kotvy pri uhle kameňa u od spojnice: počas zdvihu ju kameň vedie, mimo neho stojí opretá
+  vidlica=u=>{const a=PSI+Math.max(-LIFT,Math.min(LIFT,u));return Math.atan2(VY+KR*Math.sin(a),VX+KR*Math.cos(a))-Math.atan2(VY,VX);},
+  kotva=urobKotvu();kotva.position.set(-87,-119,0);grp.add(kotva);
  // kyvná páka samonaťahu: otáča sa okolo hriadeľa strieborného kolesa, vačka rotora tlačí na oceľovú kladku a pružina ju vracia
  await snimok();
  const PX=-7,PY=117,paka=(()=>{const k=kopa();
@@ -164,12 +177,26 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
  {const k=kopa();rot(k,[[80,7.6],[80,15.4],[80.7,16],[85.5,16],[86.2,15.4],[86.2,7.6],[85.5,7],[80.7,7],[80,7.6]],'zlato',0,0,0,mensie?96:160);
   rot(k,[[.01,-9.6],[.8,-9.3],[.9,-7.2],[2.6,-5],[3.4,-4.6],[3.4,1],[6.6,1],[6.6,6],[12,6.4],[12,13.4],[11.2,14.2],[6.4,14.4],[6.4,16.8],[5,17],[5,24],[4.2,25],[3.2,25.2],[3.2,27.4],[1,29.6],[.9,32.4],[.01,32.8]],'ocel',0,0,0,48);
   rot(k,[[3.4,1.2],[17.4,1.2],[18.2,1.8],[18.2,3.8],[17.4,4.6],[6,4.6]],'satin',0,0,0,56);rot(k,[[3.4,-3.6],[9,-3.6],[9.6,-3],[9.6,-1.2],[9,-.6],[3.4,-.6]],'satin',0,0,0,40);
-  rot(k,[[5,17.3],[10.4,17.3],[11.3,18],[11.3,22],[10.4,22.7],[5,22.7]],'mosadz',0,0,0,40);k.hotovo(kyv);}
+  k.hotovo(kyv);}
  // ramená a skrutky: uhly skrutiek sú od osi ramien, obe polovice sú rovnaké
  const nesum=(()=>{const k=kopa();for(const q of[0,PI]){const g=[[8,-5],[30,-4.2],[56,-5.6],[72,-10],[80.6,-15],[80.6,15],[72,10],[56,5.6],[30,4.2],[8,5]].map(([x,y])=>[x*Math.cos(q)-y*Math.sin(q),x*Math.sin(q)+y*Math.cos(q)]);doska(k,g,9,13,'zlato',{r:14,b:.5,boky:'zlato'});
    for(const u of[20,46.5,60,87,101,115,129,143,158]){const a=u*PI/180+q,v=(p,m,n=22)=>{const g=new THREE.LatheGeometry(p.map(e=>V2(...e)),n);g.rotateZ(-PI/2);k.pridaj(g,m,0,0,11.5,a);};v([[2,76.6],[2.1,80.4]],'zlato',12);v([[.01,76],[2,76.8]],'zlato',12);v([[2.4,86],[2.4,87],[4.1,87],[4.1,94.4],[3.5,95],[.01,95]],'zlato');const b=new THREE.BoxGeometry(.5,7,1);b.translate(95,0,0);k.pridaj(b,'zlato',0,0,11.5,a);}}
   return k.hotovo(new THREE.Group()).children[0];})();kyv.add(nesum);
- {const k=kopa();k.pridaj(new THREE.CylinderGeometry(2.1,2.1,8.4,20).rotateX(PI/2),'rubin',0,15.2,-1.6);k.pridaj(new THREE.BoxGeometry(6.4,1,5.6),'tmavy',8.6,0,20);const g=k.hotovo(new THREE.Group());kyv.add(g);}
+ // impulzný kameň: rubín s prierezom písmena D, plochou stranou von; objímka vlásku (collet) je samostatná, dá sa na hriadeli pootočiť
+ const objimka=new THREE.Group(),kamenG=new THREE.Group();kyv.add(kamenG);srdce.add(objimka);
+ {const k=kopa(),t=new THREE.Shape(kruh(2.1,48,312,0,0,26).map(e=>V2(...e))),e=new THREE.ExtrudeGeometry(t,{depth:7.6,bevelEnabled:true,bevelSize:.15,bevelOffset:-.15,bevelThickness:.15,bevelSegments:1});e.rotateZ(PSI);k.pridaj(e,'rubin',KR*Math.cos(PSI),KR*Math.sin(PSI),-6);k.hotovo(kamenG);}
+ {const k=kopa(),a=SLOT*PI/180,d=.62/11.3*180/PI,t=new THREE.Shape([...kruh(11.3,d,360-d),...kruh(5,354,6)].map(e=>V2(...e))),e=new THREE.ExtrudeGeometry(t,{depth:4.6,bevelEnabled:true,bevelSize:.35,bevelOffset:-.35,bevelThickness:.35,bevelSegments:2});e.rotateZ(a);k.pridaj(e,'mosadz',0,0,17.7);k.pridaj(new THREE.BoxGeometry(6.2,1.5,3),'tmavy',8.1*Math.cos(a),8.1*Math.sin(a),19,a);k.hotovo(objimka);}
+ // detail pre servisnú ukážku: kotva pri vybratej zotrvačke, výseč uhla zdvihu, stredová čiara a hodinársky nástroj na objímku. Mimo ukážky sú skryté.
+ const ukaz=new THREE.Group(),vidG=urobKotvu(),cary=new THREE.Group(),nastroj=new THREE.Group();ukaz.add(vidG,cary);srdce.add(ukaz);objimka.add(nastroj);vidG.position.set(-VX,-VY,0);ukaz.visible=nastroj.visible=false;
+ const farby=[];for(const g of[vidG])g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;}});
+ const plocha2=(t,c,z)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(t,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,depthTest:false,side:THREE.DoubleSide,toneMapped:false}));m.position.z=z;cary.add(m);farby.push(m);return m;},
+  vysec=(r0,r1,a0,a1)=>{const s=new THREE.Shape();s.absarc(0,0,r1,a0,a1,false);s.absarc(0,0,r0,a1,a0,true);s.closePath();return s;},luc=(a,r0,r1,w)=>new THREE.Shape([[r0,-w],[r1,-w],[r1,w],[r0,w]].map(([x,y])=>V2(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)))),
+  zdvih=plocha2(vysec(19.5,33,PSI-LIFT,PSI+LIFT),0xd9a441,-8),okraj=[-1,1].map(e=>plocha2(luc(PSI+e*LIFT,5,35,.16),0xd9a441,-8.1)),
+  // os: čiarkovaná spojnica stredu zotrvačky a čapu kotvy s krúžkami na oboch čapoch; klin: odchýlka medzi osou a kameňom
+  DK=Math.hypot(VX,VY),kruzok=(r,w,x,y)=>{const s=new THREE.Shape();s.absarc(x,y,r+w,0,TAU,false);const h=new THREE.Path();h.absarc(x,y,r,0,TAU,true);s.holes.push(h);return s;},
+  klin=plocha2(vysec(8,DK-7,PSI,PSI+.1),0xe0457f,-2.2),os=plocha2([...Array.from({length:13},(_,i)=>luc(PSI,-14+i*7.9,-14+i*7.9+(i%2?1.6:6),.38)),kruzok(7.2,.6,0,0),kruzok(4.6,.7,DK*Math.cos(PSI),DK*Math.sin(PSI))],0xd9a441,-2),lucK=plocha2(luc(PSI,1,DK+9,.5),0xe0457f,-1.9);
+ let klinU=NaN;const natocKlin=u=>{if(Math.abs(u-klinU)<1e-4)return;klinU=u;klin.geometry.dispose();klin.geometry=new THREE.ShapeGeometry(vysec(8,DK-7,PSI+Math.min(0,u),PSI+Math.max(1e-3,u)),24);};
+ {const k=kopa(),a=SLOT*PI/180;const e=new THREE.BoxGeometry(5.2,.9,3.4);e.translate(0,0,1.7);k.pridaj(e,'ocel');rot(k,[[.01,3],[1.1,3],[1.7,7],[1.7,34],[3.6,40],[3.6,42]],'ocel',0,0,0,24);rot(k,[[3.6,42],[5.4,43],[5.4,58],[4.8,59],[4.8,61],[5.4,62],[5.4,140],[.01,142]],'mosadz',0,0,0,32);k.hotovo(nastroj);nastroj.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;}});nastroj.rotation.set(0,0,a);}
  const NR=7,ramena=new THREE.InstancedMesh(nesum.geometry,mat.zlato.clone(),NR);ramena.material.transparent=true;ramena.material.opacity=.3;ramena.material.depthWrite=false;ramena.frustumCulled=false;srdce.add(ramena);
  // vlások: tenký leštený pásik (výška 2,2, hrúbka 0,44) navinutý 13-krát, hrany sú mierne zaoblené, takže sa po ňom odlesk rozbieha do lúčov; posledný závit sa vytočí von cez kolíky regulácie k stĺpiku
  const STP=[-22,-65],SU=Math.atan2(STP[1],STP[0])+TAU,SR=Math.hypot(...STP),ZV=13,SN=ZV*(mensie?64:120),sg=new THREE.BufferGeometry(),sp=new Float32Array((SN+1)*24),sn=new Float32Array((SN+1)*24);
@@ -200,12 +227,14 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
   rot(k,[[17.5,55.2],[17,57],[10.5,57],[9.5,55.4]],'med',0,0);rot(k,[[9.6,55.3],[8,55.3]],'tmavy',0,0);rot(k,[[7.5,52],[7.5,58],[6.3,59.2],[.01,59.4]],'ocel',0,0);
   for(const a of[1.35,.01,-1.33])skrutka(k,-262*Math.sin(a),262*Math.cos(a),11,62.6);
   rot(k,[[6,40],[29.5,40],[30.4,41],[30.4,49.8]],'ocel',0,3.6);   // vačka: výstredná o 0,15 mm, dotýka sa kladky na páke
+  // os rotora so zárezom, do ktorého zapadá vidlica poistky
+  rot(k,[[5.4,50],[5.4,35.9],[3.9,35.9],[3.9,32.1],[5.4,32.1],[5.4,26],[.01,25.5]],'ocel',0,0,0,28);
   k.hotovo(rotor);}
  // ---------- zatienenie: z výšky všetkých dielov sa raz vypočíta, koľko svetla sa dostane do ktorej škáry; rotor má vlastnú mapu, ktorá sa otáča s ním
- const AZ=mensie?1024:1792,ciel=o=>new THREE.WebGLRenderTarget(AZ,AZ,o),hm=ciel({type:THREE.HalfFloatType}),hm2=ciel({type:THREE.HalfFloatType}),hr2=ciel({type:THREE.HalfFloatType}),ao=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:8}),aoR=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),ao2=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),U={uAo:{value:ao.texture},uA2:{value:ao2.texture},uRz:{value:1},uVol:{value:0},uSt:{value:1},uRo:{value:aoR.texture},uFi:{value:0},uInv:{value:new THREE.Matrix4()},uBl:{value:0}};
+ const AZ=mensie?1024:1792,ciel=o=>new THREE.WebGLRenderTarget(AZ,AZ,o),hm=ciel({type:THREE.HalfFloatType}),hm2=ciel({type:THREE.HalfFloatType}),hr2=ciel({type:THREE.HalfFloatType}),ao=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:8}),aoR=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),ao2=ciel({generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),U={uAo:{value:ao.texture},uA2:{value:ao2.texture},uRz:{value:1},uVol:{value:0},uSt:{value:1},uRo:{value:aoR.texture},uFi:{value:0},uInv:{value:new THREE.Matrix4()},uBl:{value:0},uDe:{value:1},uPo:{value:0}};
  {const sc=new THREE.Scene(),ca=new THREE.OrthographicCamera(-R,R,R,-R,1,400);ca.position.z=200;sc.add(grp);sc.overrideMaterial=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying float h;void main(){vec4 w=modelMatrix*vec4(position,1.);h=w.z;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying float h;void main(){gl_FragColor=vec4(h,0.,0.,1.);}'});
   const stare=r.getRenderTarget(),farba=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),tiene=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;r.setClearColor(0,1);
-  const kresli=(t,S,c)=>{r.setRenderTarget(t);r.clear();r.render(S,c);};rotor.visible=ramena.visible=false;kresli(hm,sc,ca);srdce.visible=kohut.visible=skr.visible=false;kresli(hm2,sc,ca);srdce.visible=kohut.visible=skr.visible=true;
+  const kresli=(t,S,c)=>{r.setRenderTarget(t);r.clear();r.render(S,c);};rotor.visible=ramena.visible=false;kresli(hm,sc,ca);for(const e of[srdce,kohut,skr,poistka,skrP])e.visible=false;kresli(hm2,sc,ca);for(const e of[srdce,kohut,skr,poistka,skrP])e.visible=true;
   const sk=new Map();grp.children.forEach(e=>{sk.set(e,e.visible);e.visible=e===rotor;});kresli(hr2,sc,ca);sk.forEach((v,e)=>{e.visible=v;});rotor.visible=ramena.visible=true;
   const q=new THREE.Scene(),fm=new THREE.ShaderMaterial({uniforms:{t:{value:null},ro:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:`uniform sampler2D t;uniform float ro;varying vec2 u;void main(){float h0=ro>.5?24.:texture2D(t,u).r,s=0.;for(int i=0;i<32;i++){float a=float(i)*.19635+.05,m=0.;vec2 d=vec2(cos(a),sin(a));for(int j=0;j<18;j++){float l=1.1*pow(1.27,float(j)),h=texture2D(t,u+d*l/586.).r;if(ro>.5)h=h>1.?50.:0.;m=max(m,(h-h0)/l);}s+=1.-m/sqrt(1.+m*m);}
@@ -215,33 +244,60 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
  // doplnok materiálu: lampa je blízko, takže každé miesto plochy zrkadlí inú jej časť, a škáry sú tmavé. druh: pevne | volne | rotor | puzdro
  function osvetli(m,druh){const p=m.onBeforeCompile,kl=m.customProgramCacheKey();m.onBeforeCompile=s=>{p.call(m,s);Object.assign(s.uniforms,U);
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uInv;varying vec3 vK;').replace('#include <project_vertex>','#include <project_vertex>\nvK=(uInv*modelMatrix*vec4(transformed,1.)).xyz;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uAo,uRo,uA2;uniform float uFi,uBl,uRz,uVol,uSt;varying vec3 vK;').replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );','reflectVec = normalize(inverseTransformDirection( reflectVec, viewMatrix )+(vSvet-stred)*uBl);'));
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uAo,uRo,uA2;uniform float uFi,uBl,uRz,uVol,uSt,uDe,uPo;varying vec3 vK;').replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );','reflectVec = normalize(inverseTransformDirection( reflectVec, viewMatrix )+(vSvet-stred)*uBl);'));
+   // uPo: poistka rotora je nadvihnutá, takže na ňu škáry pod ňou už netienia
    // uVol: kohútik a zotrvačka sú vybraté, uRz: rotor je na mieste, uSt: stlmenie zvyšku strojčeka pri detaile vlásku
    const sv='reflectedLight.indirectSpecular*=o;reflectedLight.indirectDiffuse*=o;reflectedLight.directSpecular*=o;reflectedLight.directDiffuse*=o;';
-   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',druh==='pevne'||druh==='volne'?`{vec2 a=vK.xy/586.,b=vec2(cos(uFi)*a.x+sin(uFi)*a.y,cos(uFi)*a.y-sin(uFi)*a.x);float o=${druh==='pevne'?'mix(texture2D(uAo,a+.5).r,texture2D(uA2,a+.5).r,uVol)':'texture2D(uAo,a+.5).r'}*mix(1.,texture2D(uRo,b+.5).r,uRz*step(vK.z,49.));o=mix(.03,1.,o*o*(1.6-.6*o));${druh==='pevne'?'o*=uSt;':'o=mix(o,1.45,uVol);'}${sv}}`:`{float o=uSt;${sv}}`);};
+   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',druh!=='rotor'&&druh!=='puzdro'?`{vec2 a=vK.xy/586.,b=vec2(cos(uFi)*a.x+sin(uFi)*a.y,cos(uFi)*a.y-sin(uFi)*a.x);float o=${druh==='pevne'?'mix(texture2D(uAo,a+.5).r,texture2D(uA2,a+.5).r,uVol)':'texture2D(uAo,a+.5).r'}*mix(1.,texture2D(uRo,b+.5).r,uRz*step(vK.z,49.));o=mix(.03,1.,o*o*(1.6-.6*o));${druh==='pevne'?'o*=uSt;':druh==='poistka'?'o=mix(o,1.1,uPo)*uSt;':'o=mix(o,1.45,uVol)*uDe;'}${sv}}`:`{float o=uSt;${sv}}`);};
   m.customProgramCacheKey=()=>kl+druh;m.needsUpdate=true;}
  // ---------- chod: 18 000 polkmitov za hodinu, teda 5 tiknutí za sekundu; prevody vychádzajú zo sekundového kolesa
- const KMIT=2.5,ROZKMIT=(pokoj?0:270)*PI/180,Mx=new THREE.Matrix4(),q=new THREE.Quaternion(),q0=new THREE.Quaternion(),dq=new THREE.Quaternion(),g=new THREE.Vector3();let fi=0,w=0,nat=0,pk=0,prvy=true,faza=null,tiky=0,tempo=1,vybrata=false,mimo=0;
+ const KMIT=2.5,ROZKMIT=(pokoj?0:270)*PI/180,Mx=new THREE.Matrix4(),q=new THREE.Quaternion(),q0=new THREE.Quaternion(),dq=new THREE.Quaternion(),g=new THREE.Vector3();let fi=0,w=0,nat=0,pk=0,prvy=true,faza=null,tiky=0,tempo=1,vybrata=false,mimo=0,drz=0;   // drz: rotor je pridržaný v polohe, v ktorej odkrýva poistku
+
+ // beat error 9,0 ms: pri rozkmite 270° a 2,5 Hz prejde zotrvačka stredom rýchlosťou 270·2π·2,5 = 4241°/s, takže kameň stojí o 38° vedľa spojnice.
+ // odch = o koľko je kameň mimo, sila = podiel rozkmitu, napnut = natočenie vlásku, kým koleso drží nástroj
+ const ODCH=pokoj?0:.009*ROZKMIT*TAU*KMIT;let odch=ODCH,silaK=1,napnut=0,uhK=0;
  pruzina(0);
  // t = čas v sekundách, dt = krok; rotor je kyvadlo: ťahá ho tiaž a pri otáčaní hodiniek sa snaží ostať na mieste
  function chod(t,dt){if(faza===null){faza=t*KMIT;tiky=Math.floor(t*5);}const pred=Math.floor(faza*2);faza+=dt*KMIT*tempo;const krok=Math.floor(faza*2)-pred;if(!vybrata)tiky+=krok;
-  const tik=tiky/5*TAU/60,uh=f=>ROZKMIT*Math.sin(f*TAU),uz=uh(faza);stred.rotation.z=-tik;tretie.rotation.z=tik*1.06;stvrte.rotation.z=-tik*1.5;krokove.rotation.z=tiky*TAU/30;if(!vybrata)kotva.rotation.z=ROZKMIT?.085*Math.max(-1,Math.min(1,8*Math.sin(faza*TAU))):.085;
-  const ostra=pokoj||tempo<.4;kyv.rotation.z=uz;nesum.visible=ostra;ramena.visible=!ostra;if(!ostra){for(let i=0;i<NR;i++)ramena.setMatrixAt(i,Mx.makeRotationZ(uh(faza-i*dt*KMIT*tempo/NR)));ramena.instanceMatrix.needsUpdate=true;}if(ROZKMIT)pruzina(uz);
+  const tik=tiky/5*TAU/60,uh=f=>ROZKMIT*silaK*Math.sin(f*TAU)+napnut,uz=uh(faza);uhK=uz+odch;stred.rotation.z=-tik;tretie.rotation.z=tik*1.06;stvrte.rotation.z=-tik*1.5;krokove.rotation.z=tiky*TAU/30;if(!vybrata)kotva.rotation.z=vidlica(ROZKMIT?uhK:LIFT);vidG.rotation.z=vidlica(uhK);
+  const ostra=pokoj||tempo<.4;kyv.rotation.z=uhK;objimka.rotation.z=uz;nesum.visible=ostra;ramena.visible=!ostra;if(!ostra){for(let i=0;i<NR;i++)ramena.setMatrixAt(i,Mx.makeRotationZ(uh(faza-i*dt*KMIT*tempo/NR)+odch));ramena.instanceMatrix.needsUpdate=true;}if(ROZKMIT)pruzina(uz);
   grp.getWorldQuaternion(q);g.set(0,-1,0).applyQuaternion(dq.copy(q).invert());const ciel=Math.atan2(g.y,g.x)-PI/2,sila=Math.hypot(g.x,g.y),od=Math.atan2(Math.sin(ciel-fi),Math.cos(ciel-fi));
-  if(prvy||pokoj){fi=ciel+(pokoj?0:2);w=0;prvy=false;}else if(dt){dq.copy(q0).invert().multiply(q);const d=-2*dq.z*Math.sign(dq.w||1);w+=(13*(1-mimo)*sila*Math.sin(od)-(.32+2*mimo)*w)*dt;const k=w*dt+d;fi+=k;}
+  if(prvy||pokoj){fi=ciel+(pokoj?0:2);w=0;prvy=false;}else if(dt){dq.copy(q0).invert().multiply(q);const d=-2*dq.z*Math.sign(dq.w||1);w+=(13*(1-mimo)*(1-drz)*sila*Math.sin(od)+16*drz*Math.sin(.855-fi)-(.32+2*mimo+6*drz)*w)*dt;const k=w*dt+d;fi+=k;}
   q0.copy(q);rotor.rotation.z=fi;U.uFi.value=fi;U.uInv.value.copy(grp.matrixWorld).invert();// kladka je na vačke: výkyv páky sleduje jej výstrednosť v smere ku kladke; pri pohybe dopredu sa jemné koleso posunie o zub
   const p=3.6*Math.cos(fi+PI/2-.276)/115;if(dt)nat+=Math.max(0,p-pk)*16;pk=p;paka.rotation.z=p;jemne.rotation.z=-nat*TAU/96;strieb.rotation.z=TH-PI/28+nat*.004;medene.rotation.z=TH+PI-nat*.004*28/36;}
- // ---------- rozobratie: s = 0 zložené … 1 zotrvačka je pred kamerou. Poradie ako pri servise: rotor, skrutka kohútika a potom kohútik spolu so zotrvačkou, ktorá na ňom visí na vlásku.
+ // ---------- rozobratie: s = 0 zložené … 1 zotrvačka je pred kamerou. Poradie ako pri servise: skrutka poistky, poistka, rotor, skrutka kohútika a potom kohútik spolu so zotrvačkou, ktorá na ňom visí na vlásku.
  // kam = miesto a natočenie detailu vo svete, bok = miesto odloženého rotora vo svete, rychlost = spomalenie kmitu zotrvačky
  const us=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*x*(x*(6*x-15)+10);},v1=new THREE.Vector3(),v2=new THREE.Vector3(),qc=new THREE.Quaternion();
- function rozober(s,kam,bok,rychlost=1){grp.updateWorldMatrix(true,false);// postup ako pri servise: rotor preč, vykrútiť skrutku mostíka, odložiť ju a až potom zdvihnúť mostík aj so zotrvačkou
+ // p = 0 poistka rotora je na mieste … 1 je odložená aj so skrutkou; až potom ide rotor
+ const mP=new THREE.Vector3(64,-55,34),osP=new THREE.Vector3(-.656,-.755,0);
+ function rozober(s,p,kam,bok,rychlost=1){grp.updateWorldMatrix(true,false);// postup ako pri servise: rotor preč, vykrútiť skrutku mostíka, odložiť ju a až potom zdvihnúť mostík aj so zotrvačkou
   const a=us(0,.07,s),b=us(.03,.24,s),c=Math.max(0,Math.min(1,(s-.29)/.21)),c2=us(.49,.58,s),h=us(.58,.65,s),i=us(.62,.73,s),j=us(.69,1,s);mimo=a;
+  {drz=us(0,.12,p);U.uPo.value=us(.5,.68,p);const c=Math.max(0,Math.min(1,(p-.12)/.34)),z=us(.44,.60,p),n=us(.60,.70,p),t=us(.66,.84,p),d=us(.80,1,p);
+   v2.copy(bok.skrutkaP);grp.worldToLocal(v2);skrP.position.set(69,-60,30*c).lerp(v2,z);skrP.rotation.z=c*4*TAU;
+   // pliešok sa vysunie zo zárezu, vonkajší koniec sa nadvihne a popod rotor sa vytiahne von
+   poistka.quaternion.setFromAxisAngle(osP,.19*n);const o=5*us(.54,.62,p)+62*t;v1.copy(mP).setZ(0).applyQuaternion(poistka.quaternion);v1.x+=.755*o;v1.y-=.656*o;v1.z+=34+.19*62*t+70*us(.72,.92,p);
+   v2.copy(bok.poistka);grp.worldToLocal(v2);poistka.position.lerpVectors(v1,v2,d).sub(v2.copy(mP).applyQuaternion(poistka.quaternion));}
   v1.set(0,0,95*a);v2.copy(bok.rotor);grp.worldToLocal(v2);rotor.position.lerpVectors(v1,v2,b);rotor.rotation.x=-.5*b;rotor.rotation.y=.55*b;
   // skrutka sa odloží k okraju puzdra
   v2.copy(bok.skrutka);grp.worldToLocal(v2);skr.position.set(100,-160,46*c).lerp(v2,c2);skr.rotation.z=c*4*TAU;
   // zotrvačka najprv vykĺzne spod previsu mosta smerom k okraju a až potom sa zdvihne
-  v1.set(BX-4*h,BY-32*h,5*h+70*i);v2.copy(kam.p);grp.worldToLocal(v2);srdce.position.lerpVectors(v1,v2,j);grp.getWorldQuaternion(qc).invert().multiply(kam.q);srdce.quaternion.set(0,0,0,1).slerp(qc,j);kohut.quaternion.copy(srdce.quaternion);kohut.position.set(-BX,-BY,0).applyQuaternion(srdce.quaternion).add(srdce.position);
+  v1.set(BX-4*h,BY-32*h,5*h+70*i);v2.copy(kam.p);grp.worldToLocal(v2);srdce.position.lerpVectors(v1,v2,j);grp.getWorldQuaternion(qc).invert().multiply(kam.q);srdce.quaternion.set(0,0,0,1).slerp(qc,j);const zv=1+(kam.zv-1)*j;srdce.scale.setScalar(zv);kohut.scale.setScalar(zv);srdce.position.sub(v1.copy(kam.stred).multiplyScalar(zv*j).applyQuaternion(srdce.quaternion));kohut.quaternion.copy(srdce.quaternion);kohut.position.set(-BX*zv,-BY*zv,0).applyQuaternion(srdce.quaternion).add(srdce.position);
   vybrata=h>.02;tempo=rychlost;U.uRz.value=1-a;U.uVol.value=us(.57,.65,s);U.uSt.value=1-.3*us(.69,1,s);}
+ // ---------- servisná ukážka. kv: vidno kotvu, zd: výseč uhla zdvihu, be: čiary odchýlky, zh: pohľad zhora (kohútik odíde nabok a kameň s kotvou presvitajú), na: nástroj,
+ // stoj: zotrvačka stojí, toc: pootočenie objímky, pust: podiel opravy, ktorý už koleso po povolení dobehlo (1 = kameň je na osi)
+ function servis({kv=0,zd=0,be=0,zh=0,na=0,stoj=0,toc=0,pust=0,tl=0}={}){U.uDe.value=1-tl;
+  // kohútik sa nadvihne a odíde nabok v smere svojho ramena, na konci sa rovnakou cestou vráti
+  kohut.visible=zh<.99;v1.set(330*zh,-70*zh,60*Math.min(1,zh*4)).multiplyScalar(srdce.scale.x).applyQuaternion(srdce.quaternion);kohut.position.add(v1);
+  // objímka sa točí, koleso stojí: vlások sa napne presne o to, o čo sa odchýlka zmenší; po pustení sa všetko vráti do pokoja aj s kameňom
+  odch=ODCH*(1-toc);silaK=1-stoj;napnut=ODCH*(toc-pust);
+  ukaz.visible=kv>.01;const x=zh>.5;
+  const cast=(g,o)=>g.traverse(m=>{if(m.isMesh){m.material.opacity=o;m.material.depthTest=!x;m.renderOrder=x?6:4;}});
+  if(kv>.01){cast(vidG,kv*(x?.3+.45*zh:1-.5*zh));const dotyk=Math.abs(uhK)<LIFT?1:0;zdvih.material.opacity=zd*(.16+.5*dotyk);for(const m of okraj)m.material.opacity=zd*.9;os.material.opacity=Math.min(1,be*3);os.scale.setScalar(Math.max(.01,us(0,.6,be)));lucK.scale.setScalar(Math.max(.01,us(.35,1,be)));lucK.material.opacity=be*.95;klin.material.opacity=be*stoj*stoj*.34;if(be*stoj>.01)natocKlin(uhK);lucK.rotation.z=uhK;for(const m of farby)m.renderOrder=7;}
+  kamenG.traverse(m=>{if(m.isMesh){m.material.depthTest=!x;m.renderOrder=x?8:3;m.material.opacity=x?.9:1;}});
+  nastroj.visible=na>.01;if(na>.01){const a=SLOT*PI/180,d=70*(1-na),n=.95;nastroj.rotation.set(0,n,0);nastroj.rotation.order='ZYX';nastroj.rotation.z=a;nastroj.position.set((8.2+d*Math.sin(n))*Math.cos(a),(8.2+d*Math.sin(n))*Math.sin(a),20.6+d*Math.cos(n));nastroj.traverse(m=>{if(m.isMesh){m.material.opacity=Math.min(1,na*1.6);m.renderOrder=9;}});}
+ }
+ // vzdialenosť kameňa od spojnice v radiánoch: podľa nej viewer spomalí čas pri prechode vidlicou
+ const odStredu=()=>Math.abs(uhK);
  grp.scale.setScalar(1.24/R);grp.quaternion.setFromRotationMatrix(Mx.makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1)));grp.position.z=-.36;
  // ---------- vnútro puzdra a dekla: osadenie pre tesnenie a závit (rovina hodiniek, nie strojčeka)
  const sus=(p,m)=>{const e=new THREE.LatheGeometry(p.map(e=>V2(...e)),160);e.rotateX(PI/2);boxuv(e);const o=new THREE.Mesh(e,m);o.castShadow=o.receiveShadow=true;return o;},zavit=(r,z0,z1,n,h)=>[...Array(n*2+1)].map((_,i)=>[r-(i%2?h:0),z0+(z1-z0)*i/(n*2)]),
@@ -249,5 +305,5 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
  const puzdro=new THREE.Group(),veko=new THREE.Group();
  puzdro.add(sus([[1.53,-.612],[1.505,-.612],[1.492,-.600]],mk),sus([[1.492,-.600],...zavit(1.488,-.592,-.512,5,.016),[1.488,-.505]],mz),sus([[1.488,-.505],[1.40,-.505],[1.395,-.498],[1.395,-.478],[1.30,-.478],[1.292,-.472],[1.262,-.45]],mk),sus([[1.262,-.45],[1.262,-.30],[1.1,-.30]],mk));
  veko.add(sus([[1.46,-.64],...zavit(1.474,-.63,-.53,6,.016),[1.462,-.522],[1.36,-.522],[1.345,-.535],[1.33,-.70],[1.20,-.765],[.01,-.775]],mk));
- return{grp,puzdro,veko,spodok,chod,osvetli,rozober,volne:[kohut,skr,srdce],srdce:[srdce,kohut],rotor,blizko:U.uBl,mierSkrutka:v=>grp.localToWorld(v.set(50,-145,30)),pusti:()=>{prvy=true;}};
+ return{grp,puzdro,veko,spodok,chod,osvetli,rozober,servis,os:[-VX,-VY],odStredu,volne:[kohut,skr,srdce,poistka,skrP],srdce:[srdce,kohut],rotor,blizko:U.uBl,mierPoistka:v=>grp.localToWorld(v.set(50,-43,34)),mierSkrutka:v=>grp.localToWorld(v.set(50,-145,30)),pusti:()=>{prvy=true;servis();}};
 }
