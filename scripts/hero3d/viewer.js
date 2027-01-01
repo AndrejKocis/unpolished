@@ -1,8 +1,8 @@
-// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v2.js
+// Živé 3D hodinky na úvodnej stránke. Zostavenie: scripts/hero3d/build.sh → public/hero/3d/viewer.v3.js a omega.v1.js
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';import path from './path.json';import {strap,restL,LEN,SB} from './strap.js';import dial from './assets/dial_patina.webp';import mCol from './assets/m_col.webp';import mN from './assets/m_n.webp';import mMr from './assets/m_mr.webp';import kH from './assets/k_h.webp';import sH from './assets/s_h.webp';
 // el = celá plocha plátna, kotva = štvorec, do ktorého sa hodinky zmestia a vystredia
-export function mount(el,{kotva=el,base='/hero/3d/',onReady=()=>{},onError=()=>{}}={}){
+export function mount(el,{kotva=el,base='/hero/3d/',model=fetch(base+'model.v2.glb').then(o=>o.arrayBuffer()),onReady=()=>{},onError=()=>{},onOmega=null,onHodinky=()=>{}}={}){
 let koniec=false;const malo=matchMedia('(max-width:767px)').matches;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;el.append(r.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,1,80);
@@ -53,10 +53,7 @@ function patina(m,sila=1){const g=m.geometry=m.geometry.clone(),p=g.attributes.p
  g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setAttribute('color',new THREE.BufferAttribute(n,3));m.material=M.zlato;}
 // odrazy na plexi: okno a svetlá miestnosti sa zrkadlia na vonkajšej aj vnútornej ploche (dvojitý odraz), pri šikmom pohľade
 // odraz podľa Fresnela zosilnie a prekryje ciferník; hrubý okraj zbiera svetlo a láme ho do tenkých prstencov
-const odrazy=new THREE.ShaderMaterial({uniforms:{okolie:{value:1}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
- vertexShader:`varying vec3 vN,vP,vL;varying vec2 vS;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vS=normalize(mat3(modelMatrix)*vec3(normalize(position.xy+1e-5),0.)).xy;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float okolie;varying vec3 vN,vP,vL;varying vec2 vS;
- float ram(vec2 p,vec2 h,float m){vec2 d=smoothstep(h+m,h-m,abs(p));return d.x*d.y;}
+const SVET=`float ram(vec2 p,vec2 h,float m){vec2 d=smoothstep(h+m,h-m,abs(p));return d.x*d.y;}
  vec3 svet(vec3 R,float m){
   vec3 c=okolie*(mix(vec3(.24,.23,.21),vec3(.72,.73,.76),smoothstep(-.6,.9,R.y))+vec3(.62,.62,.61)*smoothstep(.35,-.7,R.z));   // miestnosť; za hodinkami je pozadie stránky
  
@@ -64,7 +61,11 @@ const odrazy=new THREE.ShaderMaterial({uniforms:{okolie:{value:1}},transparent:t
   if(k>.05){vec2 p=vec2(dot(R,U),dot(R,W))/k;float o=ram(p,vec2(.50,.62),m)*(1.-.75*ram(p-vec2(.02,0),vec2(.022,2.),m*.5))*(1.-.75*ram(p-vec2(0,.12),vec2(2.,.022),m*.5));c+=vec3(2.1,2.14,2.22)*o*(.75+.45*p.y);}
   C=normalize(vec3(-.80,.10,.60));U=normalize(cross(vec3(0,1,0),C));W=cross(C,U);k=dot(R,C);if(k>.05){vec2 p=vec2(dot(R,U),dot(R,W))/k;c+=vec3(2.0,1.96,1.86)*ram(p,vec2(.26,.75),m*1.4);}
   C=normalize(vec3(.88,-.05,.46));U=normalize(cross(vec3(0,1,0),C));W=cross(C,U);k=dot(R,C);if(k>.05){vec2 p=vec2(dot(R,U),dot(R,W))/k;c+=vec3(1.6,1.68,1.8)*ram(p,vec2(.16,.9),m);}
-  return c;}
+  return c;}`;
+const odrazy=new THREE.ShaderMaterial({uniforms:{okolie:{value:1}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+ vertexShader:`varying vec3 vN,vP,vL;varying vec2 vS;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vS=normalize(mat3(modelMatrix)*vec3(normalize(position.xy+1e-5),0.)).xy;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float okolie;varying vec3 vN,vP,vL;varying vec2 vS;
+ ${SVET}
  void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vP);float c=clamp(dot(N,V),0.,1.),r=length(vL.xy);if(!gl_FrontFacing)discard;
   float F=.040+.96*pow(1.-c,2.6);vec3 M=normalize(N-vec3(vS,0.)*.035*r);   // vnútorná plocha je o hrúbku plexi inak zakrivená
   vec3 L=svet(reflect(-V,N),.05)*F+svet(reflect(-V,M),.11)*F*(1.-F)*.8;float a=clamp(F*1.75,0.,.88);
@@ -79,7 +80,7 @@ function date(d){if(d===day)return;day=d;dx.fillStyle='#eeeade';dx.fillRect(0,0,
 const uv=(g,f)=>{const p=g.attributes.position,a=new Float32Array(p.count*2);for(let i=0;i<p.count;i++)[a[i*2],a[i*2+1]]=f(p.getX(i),p.getY(i));g.setAttribute('uv',new THREE.BufferAttribute(a,2));};
 let H,Mi,Se;const plav=new THREE.Group(),watch=new THREE.Group();plav.position.y=1.15;plav.add(watch);scene.add(plav);   // plav = jemné vznášanie celých hodiniek
 
-const draco=new DRACOLoader().setDecoderPath(base+'draco/');new GLTFLoader().setDRACOLoader(draco).load(base+'model.v1.glb',async o=>{draco.dispose();if(koniec)return;o=o.scene;const w=o.getObjectByName('Conquest');o.updateMatrixWorld(true);const inv=w.matrixWorld.clone().invert(),root=new THREE.Group();root.add(o);inv.decompose(root.position,root.quaternion,root.scale);watch.add(root);root.position.z+=.6;
+const draco=new DRACOLoader().setDecoderPath(base+'draco/').preload(),snimok=()=>new Promise(f=>setTimeout(f,0));model.then(d=>new GLTFLoader().setDRACOLoader(draco).parseAsync(d,'')).then(async o=>{draco.dispose();if(koniec)return;o=o.scene;const w=o.getObjectByName('Conquest');o.updateMatrixWorld(true);const inv=w.matrixWorld.clone().invert(),root=new THREE.Group();root.add(o);inv.decompose(root.position,root.quaternion,root.scale);watch.add(root);root.position.z+=.6;
  const im=new THREE.Texture(await createImageBitmap(new Blob([dial]),{imageOrientation:'flipY'}));im.flipY=false;im.colorSpace=THREE.SRGBColorSpace;im.anisotropy=16;im.needsUpdate=true;
  o.traverse(m=>{if(!m.isMesh)return;const k=m.material.name.replace(/\.?\d+$/,'');m.castShadow=m.receiveShadow=true;if(!m.geometry.attributes.color)m.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count*3).fill(1),3));
   if(k==='dial'){uv(m.geometry,(x,y)=>[(x/1.48+1)/2,(y/1.48+1)/2]);m.material=S([.70,.715,.76],.42,.22,{map:im,vertexColors:false});}
@@ -99,68 +100,44 @@ const draco=new DRACOLoader().setDecoderPath(base+'draco/');new GLTFLoader().set
   rs=new THREE.Mesh(cr.geometry,new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.32,transparent:true,opacity:.42*SK,alphaMap:scratches(520,26,14,'#000',false),depthWrite:false}));
  const zav=new THREE.Mesh(cr.geometry,odrazy);zav.scale.setScalar(1.0003);zav.renderOrder=4;cr.add(zav);
  rs.scale.setScalar(1.0006);od.renderOrder=2;rs.renderOrder=3;cr.add(od,rs);cr.name='plexi';root.children[0].getObjectByName('Conquest').add(cr);
- tah(o,root);koza(o);rezy([tahGrp,...kon],'tah');rezy([ST.grp],'koza');H=o.getObjectByName('hour_hand');Mi=o.getObjectByName('minute_hand');Se=o.getObjectByName('second_hand');tema();
-  // kožu treba raz vykresliť vopred, inak by sa prvé prepnutie zaseklo na kompilácii a nahrávaní textúr
-  use('koza');ST.grp.visible=true;skin1();r.render(scene,cam);use('tah');vidno();onReady();},undefined,onError);
-// ---------- fyzika oceľového ťahu: dokonale tuhé články na čapoch (rovina Y-Z), dorazy v kĺboch, suché trenie, spona = jeden tuhý diel
+ await snimok();tah(o,root);await snimok();if(koniec)return;rezy([tahGrp,...kon],'tah','longines');rezy([root],null,'longines');LG=root;H=o.getObjectByName('hour_hand');Mi=o.getObjectByName('minute_hand');Se=o.getObjectByName('second_hand');tema();
+  use('tah');vidno();skin1();await r.compileAsync(scene,cam);if(koniec)return;spusti();await snimok();onReady();koza(o.getObjectByName('Conquest')).catch(e=>console.warn('Remienok',e)).finally(()=>{poKozi=true;});}).catch(e=>{if(!koniec)onError(e);});
+// ---------- oceľový ťah: dokonale tuhé články na čapoch (rovina Y-Z), spona = jeden tuhý diel
 const Len=path.L,CL=path.L1,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cla=(v,a,b)=>v<a?a:v>b?b:v;
 const rest=s=>{const f=cla(s/Len,0,1)*400,i=Math.min(399,f|0),k=f-i,a=path.p[i],b=path.p[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];};
 let sn=[],cl;{const p1=path.PI[0]/2,p2=path.PI[1]/2,b=[];sn.push(path.S0[0]-p1*1.5);for(let s=path.S0[0]-p1/2;s<CL-.70;s+=p1)sn.push(s);cl=sn.length-1;const e=Len-path.S0[1]+p2/2;b.push(e+p2);for(let s=e;s>CL+.70;s-=p2)b.push(s);sn.push(...b.reverse());}
-let N=sn.length-1;const F64=()=>new Float64Array(N+1);let px=F64(),pz=F64(),ox=F64(),oz=F64(),w=F64().fill(1),l=F64(),tp=F64(),lf=F64(),sx0=F64(),sz0=F64(),el_=null;
+let N=sn.length-1;const F64=()=>new Float64Array(N+1);let px=F64(),pz=F64(),l=F64();
 for(let i=0;i<N;i++)l[i]=sn[i+1]-sn[i];
 for(let i=1;i<N;i++)[px[i],pz[i]]=rest(sn[i]);
 for(const [i,j,k] of [[0,1,1],[N,N-1,-1]]){const a=rest(sn[j]),b=rest(sn[j]+k*.12),d=Math.hypot(b[0]-a[0],b[1]-a[1]),L=l[k>0?0:N-1];px[i]=a[0]-(b[0]-a[0])/d*L;pz[i]=a[1]-(b[1]-a[1])/d*L;}
-w[0]=w[1]=w[N]=w[N-1]=0;w[cl]=w[cl+1]=.4;ox.set(px);oz.set(pz);
-// ---------- dve reťaze: oceľový ťah (tuhé články) a kožený remienok (pružný pás s vnútorným tlmením, otočný na stĺpikoch)
-const CH={tah:{sn,cl,N,px,pz,ox,oz,w,l,tp,lf,sx0,sz0,el_:null,br:V('tlm',7)}};let mode='tah',BR=CH.tah.br;
+// ---------- dve reťaze: oceľový ťah a kožený remienok (otočný na stĺpikoch)
+const CH={tah:{sn,cl,N,px,pz,l}};let mode='tah';
 {const s=[-.25];const n1=Math.round((SB-.06)/.25);for(let i=0;i<=n1;i++)s.push((SB-.06)*i/n1);const c=s.length-1,b=SB+.69,n2=Math.round((LEN-b)/.25);for(let i=0;i<=n2;i++)s.push(b+(LEN-b)*i/n2);s.push(LEN+.25);
- const n=s.length-1,f=()=>new Float64Array(n+1),K={sn:s,cl:c,N:n,w:f().fill(1),br:V('tlmk',9)};for(const k of['px','pz','ox','oz','l','tp','lf','sx0','sz0'])K[k]=f();for(let i=0;i<n;i++)K.l[i]=s[i+1]-s[i];
- for(let i=0;i<=n;i++){const [y,z]=restL(s[i]);K.px[i]=y;K.pz[i]=z;}K.w[0]=K.w[1]=K.w[n]=K.w[n-1]=0;K.w[c]=K.w[c+1]=.5;
- const e=K.el_={t:f(),c:f(),d:f()},C0=V('koza',.30);for(let i=1;i<n;i++){const a=Math.atan2(K.pz[i]-K.pz[i-1],K.px[i]-K.px[i-1]),b=Math.atan2(K.pz[i+1]-K.pz[i],K.px[i+1]-K.px[i]);e.t[i]=wrap(b-a);const hrub=Math.min(s[i],LEN-s[i])<2?.45:1;e.c[i]=C0*hrub*(s[i]>SB-2.95&&s[i]<SB+.2?.35:1);e.d[i]=.34;}
- e.c[1]=e.c[n-1]=C0*60;e.d[1]=e.d[n-1]=.42;K.ox.set(K.px);K.oz.set(K.pz);CH.koza=K;}
-const use=m=>{mode=m;({sn,cl,N,px,pz,ox,oz,w,l,tp,lf,sx0,sz0,el_}=CH[m]);BR=CH[m].br;};
+ const n=s.length-1,f=()=>new Float64Array(n+1),K={sn:s,cl:c,N:n,px:f(),pz:f(),l:f()};for(let i=0;i<n;i++)K.l[i]=s[i+1]-s[i];
+ for(let i=0;i<=n;i++){const [y,z]=restL(s[i]);K.px[i]=y;K.pz[i]=z;}CH.koza=K;}
+const use=m=>{mode=m;({sn,cl,N,px,pz,l}=CH[m]);};
 const ang=(a,b)=>Math.atan2(pz[b]-pz[a],px[b]-px[a]);
-const LO=-V('ohyb',31)*D,HI=V('dozadu',4)*D,MU=V('trenie',.006),G=V('g',260),INR=V('zotrvacnost',.35);
-function bend(i){const dax=px[i]-px[i-1],daz=pz[i]-pz[i-1],dbx=px[i+1]-px[i],dbz=pz[i+1]-pz[i],la=dax*dax+daz*daz,lb=dbx*dbx+dbz*dbz,t=wrap(Math.atan2(dbz,dbx)-Math.atan2(daz,dax));
- const ax=-daz/la,az=dax/la,bx=-dbz/lb,bz=dbx/lb,cx=ax+bx,cz=az+bz,W=w[i-1]*(ax*ax+az*az)+w[i+1]*(bx*bx+bz*bz)+w[i]*(cx*cx+cz*cz);if(!W)return;
- if(el_){const T=el_.t[i],al=el_.c[i];let k=(T-t-al*lf[i])/(W+al);lf[i]+=k;const n=t+k*W,d=el_.d[i];if(n<T-d)k+=(T-d-n)/W;else if(n>T+d)k+=(T+d-n)/W;app(i,k,ax,az,bx,bz,cx,cz);return;}
- let k=(tp[i]-t)/W;const s=cla(lf[i]+k,-MU,MU);k=s-lf[i];lf[i]=s;const n=t+k*W;if(n<LO)k+=(LO-n)/W;else if(n>HI)k+=(HI-n)/W;app(i,k,ax,az,bx,bz,cx,cz);}
-function app(i,k,ax,az,bx,bz,cx,cz){
- px[i+1]+=bx*k*w[i+1];pz[i+1]+=bz*k*w[i+1];px[i-1]+=ax*k*w[i-1];pz[i-1]+=az*k*w[i-1];px[i]-=cx*k*w[i];pz[i]-=cz*k*w[i];}
-function link(i,j,L){const dx=px[j]-px[i],dz=pz[j]-pz[i],d=Math.hypot(dx,dz)||1e-9,W=w[i]+w[j];if(!W)return;const k=(d-L)/d/W;px[i]+=dx*k*w[i];pz[i]+=dz*k*w[i];px[j]-=dx*k*w[j];pz[j]-=dz*k*w[j];}
-const qi=new THREE.Quaternion(),q0=new THREE.Quaternion(),v3=new THREE.Vector3(),gv=new THREE.Vector3();
-function hit(){for(let i=el_?4:3;i<N-(el_?3:2);i++){const a=Math.abs(px[i]);if(a<2.05){const lim=a<1.45?-1.05:-1.05+(a-1.45);if(pz[i]>lim)pz[i]=lim;}}
- for(let i=2;i<N-1;i++)for(let j=i+4;j<N-1;j++){const dx=px[j]-px[i],dz=pz[j]-pz[i];if(dx*dx+dz*dz<.109)link(i,j,.33);}}
-function step(h){gv.set(0,-G,0).applyQuaternion(qi.copy(watch.quaternion).invert());const f=Math.exp(-BR*h);sx0.set(px);sz0.set(pz);
- for(let i=1;i<N;i++){tp[i]=wrap(ang(i,i+1)-ang(i-1,i));lf[i]=0;}
- for(let i=0;i<=N;i++){if(!w[i])continue;const vx=(px[i]-ox[i])*f,vz=(pz[i]-oz[i])*f;ox[i]=px[i];oz[i]=pz[i];px[i]+=vx+gv.y*h*h;pz[i]+=vz+gv.z*h*h;}
- for(let it=0;it<30;it++){if(it&1)for(let i=N-1;i>0;i--)bend(i);else for(let i=1;i<N;i++)bend(i);if(it%5===0)hit();for(let i=1;i<N-1;i++)link(i,i+1,l[i]);for(let i=N-2;i>0;i--)link(i,i+1,l[i]);}
- for(let it=0;it<8;it++){for(let i=1;i<N-1;i++)link(i,i+1,l[i]);for(let i=N-2;i>0;i--)link(i,i+1,l[i]);}
- let m=0;for(let i=0;i<=N;i++)m=Math.max(m,Math.abs(px[i]-sx0[i])+Math.abs(pz[i]-sz0[i]));if(m<2.5e-4){px.set(sx0);pz.set(sz0);ox.set(px);oz.set(pz);}}   // suché trenie: ťah úplne zastane
-// zotrvačnosť pri otočení hodiniek rukou
-const idq=new THREE.Quaternion(),qz=new THREE.Quaternion();
-function inertia(){const dq=qi.copy(watch.quaternion).invert().multiply(q0);if(Math.abs(dq.w)<.9999999){if(dq.w<0)dq.set(-dq.x,-dq.y,-dq.z,-dq.w);const e=idq.identity().slerp(dq,INR);for(let i=0;i<=N;i++){if(!w[i])continue;const vx=px[i]-ox[i],vz=pz[i]-oz[i];v3.set(0,px[i],pz[i]+.6).applyQuaternion(e);const mx=v3.y-px[i],mz=v3.z-.6-pz[i],m=Math.min(1,.12/(Math.hypot(mx,mz)||1));px[i]+=mx*m;pz[i]+=mz*m;ox[i]=px[i]-vx;oz[i]=pz[i]-vz;}}q0.copy(watch.quaternion);}
+const qi=new THREE.Quaternion(),v3=new THREE.Vector3();
 const parts=[],cores=[],seg=s=>{let i=1;while(i<N-2&&s>=sn[i+1])i++;return i;};
-// ---------- dve polovice: po rozopnutí visí každá len na svojich nôžkach; [0] od 12 po sponu vrátane, [1] od 6 po voľný koniec
-const F6=()=>new Float64Array(400),POL=[0,1].map(()=>({y:F6(),z:F6(),q:F6(),n:F6(),c:F6()}));let u=0,cas=0,lag=0,lagv=0,wx=0;
+// ---------- dve polovice: hodinky sú rozopnuté, každá visí len na svojich nôžkach; [0] od 12 po sponu vrátane, [1] od 6 po voľný koniec
+const F6=()=>new Float64Array(400),POL=[0,1].map(()=>({y:F6(),z:F6(),q:F6(),n:F6(),c:F6()}));let cas=0,lag=0,lagv=0,wx=0;
 const VLNA={A:.52,k:.95,w:1.2,sag:.6},   // oceľ aj koža sa vlnia rovnako
  pokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // počas výmeny remienka sa sklon oboch pri nôžkach prelína, takže nový nadväzuje presne na starý
 const sklon=(h,q)=>{if(!vym)return 0;const n=mode===vym.novy,K=CH[n?vym.stary:vym.novy],i=h?K.N-1:0,f=cla(vym.f,0,1),s=f*f*(3-2*f);return wrap(Math.atan2(K.pz[i+1]-K.pz[i],K.px[i+1]-K.px[i])-q)*(n?1-s:s);};
 function polovice(){const W=VLNA,sm=x=>x*x*(3-2*x);
- for(const h of[0,1]){const H=POL[h],a=h?(mode==='tah'?cl:1):1,b=h?N-2:cl,st=h?b:a,en=h?a:b,d=h?-1:1,sg=h?-1:1,lug=h?N-1:1;let c=ang(st,st+1),o=0;const q0=h?ang(N-1,N):ang(0,1),base=q0+Math.round((c-q0)/6.283185)*6.283185+sklon(h,q0);
-  H.a=a;H.b=b;for(let i=st;i!==en+d;i+=d){c+=wrap(ang(i,i+1)-c);const r=Math.abs((sn[i]+sn[i+1])/2-sn[lug]),e=sm(Math.min(1,r/3.6)),f=W.k*r-W.w*cas+h*2.1;
-   let w=-W.sag*r/7+(pokoj?0:W.A*e*(Math.sin(f)+.32*Math.sin(f*.53-cas*.41+1.3+h)));o=sg*w+lag*e;
-   H.q[i]=u?c+(base+o-c)*u:c;}
-  if(!u){H.y.set(px);H.z.set(pz);}else if(!h){H.y[1]=px[1];H.z[1]=pz[1];for(let i=1;i<=b;i++){H.y[i+1]=H.y[i]+l[i]*Math.cos(H.q[i]);H.z[i+1]=H.z[i]+l[i]*Math.sin(H.q[i]);}}
+ for(const h of[0,1]){const H=POL[h],a=h?(mode==='tah'?cl:1):1,b=h?N-2:cl,st=h?b:a,en=h?a:b,d=h?-1:1,sg=h?-1:1,lug=h?N-1:1;const q0=h?ang(N-1,N):ang(0,1),base=q0+sklon(h,q0);
+  H.a=a;H.b=b;for(let i=st;i!==en+d;i+=d){const r=Math.abs((sn[i]+sn[i+1])/2-sn[lug]),e=sm(Math.min(1,r/3.6)),f=W.k*r-W.w*cas+h*2.1;
+   const w=-W.sag*r/7+(pokoj?0:W.A*e*(Math.sin(f)+.32*Math.sin(f*.53-cas*.41+1.3+h)));
+   H.q[i]=base+sg*w+lag*e;}
+  if(!h){H.y[1]=px[1];H.z[1]=pz[1];for(let i=1;i<=b;i++){H.y[i+1]=H.y[i]+l[i]*Math.cos(H.q[i]);H.z[i+1]=H.z[i]+l[i]*Math.sin(H.q[i]);}}
   else{H.y[N-1]=px[N-1];H.z[N-1]=pz[N-1];for(let i=b;i>=a;i--){H.y[i]=H.y[i+1]-l[i]*Math.cos(H.q[i]);H.z[i]=H.z[i+1]-l[i]*Math.sin(H.q[i]);}}
-  if(mode==='koza')for(let i=a;i<=b+1;i++){const s=i===a?H.q[a]:i===b+1?H.q[b]:(H.q[i-1]+H.q[i])/2;H.n[i]=i===cl||i===cl+1?(h?H.q[cl]+(s-H.q[cl])*u:H.q[cl]):s;}}}
+  if(mode==='koza')for(let i=a;i<=b+1;i++){const s=i===a?H.q[a]:i===b+1?H.q[b]:(H.q[i-1]+H.q[i])/2;H.n[i]=i===cl||i===cl+1?(h?s:H.q[cl]):s;}}}
 const pol=s=>s>CL+.3?1:0;   // ktorej polovici ťahu patrí miesto s (spona je na polovici od 12)
 const rigid=(i,off,o,h)=>{const H=POL[h],a=H.q[i];o.y=(H.y[i]+H.y[i+1])/2+Math.cos(a)*off;o.z=(H.z[i]+H.z[i+1])/2+Math.sin(a)*off;o.a=a;return o;};
 const at=(s,o)=>{const i=seg(s),k=(s-sn[i])/l[i];rigid(i,s-(sn[i]+sn[i+1])/2,o,pol(s));if(i!==cl){const c=cla(k,0,1),j=c<.5?i-1:i+1;if(j>0&&j<N-1&&j!==cl)o.a+=wrap(POL[j>cl?1:0].q[j]-o.a)*Math.abs(c-.5);}return o;};
 const pose0=(s,o)=>{const a=rest(s-.06),b=rest(s+.06),c=rest(s);o.y=c[0];o.z=c[1];o.a=Math.atan2(b[1]-a[1],b[0]-a[0]);return o;};
-// druhá časť skladacej spony na konci od 6: koncový článok, kĺb a oblúková lišta so západkou. Zapnutá je schovaná v spone.
-const zapnute=[],rozopnute=[];
+// druhá časť skladacej spony na konci od 6: koncový článok, kĺb a oblúková lišta so západkou. 
 function zaver(){let g=new THREE.Group();const lista=g,ocel=M.steel_bead.clone(),lesk=M.steel_polished.clone();ocel.vertexColors=lesk.vertexColors=false;lesk.roughness=.2;lesk.bumpScale*=.4;
  const add=(e,m)=>{boxuv(e);const q=new THREE.Mesh(e,m);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;g.add(q);},Y0=.40,Y1=-.98,zl=y=>.30-.075*((y-(Y0+Y1)/2)/((Y0-Y1)/2))**2;
  // hranol so zaoblenými hranami; os y pozdĺž ťahu, voliteľne prehnutý do oblúka lišty
@@ -175,38 +152,76 @@ function zaver(){let g=new THREE.Group();const lista=g,ocel=M.steel_bead.clone()
  valec(.058,1.22,0,Y1,.23,lesk);                                                 // západka
  g=new THREE.Group();hranol(0,1.56,.735,.53,0,.35,.09,false,ocel);                 // pod sponou uzatvára články hornej polovice
  return[g,lista];}
-function tah(o,root){const F={},grp=new THREE.Group();const list=[];o.traverse(m=>{if(m.isMesh&&m.geometry.attributes._s)list.push(m);});root.updateMatrixWorld(true);const inv=root.children[0].getObjectByName('Conquest').matrixWorld.clone().invert();
+// zrnká ťahu sú rovnaké, líšia sa len šírkou; počítajú sa zo vzorca: miesto na ťahu, počet v rade, polovičná šírka
+const ZRNKA='.27,2,99 .54,3,98 .81,2,97 1.07,3,96 1.34,2,96 1.61,3,95 1.88,2,94 2.14,3,94 2.41,2,93 2.67,3,93 2.94,2,93 3.21,3,93 3.48,2,93 3.74,3,93 4.01,2,93 4.28,3,93 4.55,2,93 4.81,3,93 5.08,2,93 5.35,3,93 5.62,2,93 5.88,3,93 6.15,2,93 6.42,3,93 6.68,2,93 6.95,3,93 7.3,3,93 7.59,2,93 7.89,3,93 8.18,2,93 8.48,3,93 8.77,2,93 9.07,3,93 9.36,2,93 9.66,3,93 9.95,2,93 10.25,3,93 10.54,2,93 10.83,3,93 11.13,2,93 11.42,3,93 11.72,2,93 12.01,3,93 12.31,2,94 12.6,3,95 12.9,2,96 13.19,3,96 13.49,2,98 13.79,3,98';
+function zrnka(grp){const U=28,W=22,tvary=new Map(),S0=(z)=>{const t=[[-1,.6],[-.8,.5],[-.6,.3],[-.4,.1],[-.2,.03],[0,.04],[.2,.09],[.4,.2],[.6,.46],[.8,.8],[1,.94]];let i=0;while(i<9&&z>t[i+1][0])i++;const k=cla((z-t[i][0])/.2,0,1);return t[i][1]+(t[i+1][1]-t[i][1])*k;};
+ const tvar=(n,w,l)=>{const key=n+'|'+w+'|'+l;if(tvary.has(key))return tvary.get(key);const p=[],c=[],ix=[];for(let a=0;a<n;a++){const x=(a-(n-1)/2)*(w/.52)*2,o=p.length/3;
+   for(let i=0;i<=W;i++){const t=-Math.PI/2+Math.PI*i/W,C=Math.max(Math.cos(t),0)**.46,s=Math.sign(Math.sin(t))*Math.abs(Math.sin(t))**.72;for(let j=0;j<=U;j++){const f=j/U*Math.PI*2,z=C*Math.sin(f);p.push(x+w*C*Math.cos(f),l*s,.18*z);const k=S0(z);c.push(k,k,k);if(i<W&&j<U){const q=o+i*(U+1)+j;ix.push(q,q+1,q+U+2,q,q+U+2,q+U+1);}}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();
+  const N=g.attributes.normal;for(let a=0;a<n;a++)for(let i=0;i<=W;i++){const u=(a*(W+1)+i)*(U+1),v=u+U;const x=N.getX(u)+N.getX(v),y=N.getY(u)+N.getY(v),z=N.getZ(u)+N.getZ(v),L=Math.hypot(x,y,z)||1;N.setXYZ(u,x/L,y/L,z/L);N.setXYZ(v,x/L,y/L,z/L);}
+  tvary.set(key,g);return g;};
+ for(const e of ZRNKA.split(' ')){const [s,n,w]=e.split(',').map(Number),z=tvar(n,w/1000,s<CL+.1?.245:.27),g=new THREE.BufferGeometry();for(const k of['position','normal','color'])g.setAttribute(k,z.attributes[k]);g.setIndex(z.index);boxuv(g,s*1.37);
+  const q=new THREE.Mesh(g,M.steel_rice);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;grp.add(q);const i=seg(s);parts.push({q,h:pol(s),i,d:s-(sn[i]+sn[i+1])/2});}}
+function tah(o,root){const zn=new Map(),poza=s=>{let o=zn.get(s);if(!o){o=pose0(s,{});o.c=Math.cos(o.a);o.s=Math.sin(o.a);zn.set(s,o);}return o;},grp=new THREE.Group();zrnka(grp);const list=[];o.traverse(m=>{if(!m.isMesh)return;if(m.geometry.attributes._s)list.push(m);if(m.name.startsWith('endlink'))kon.push(m);});root.updateMatrixWorld(true);const inv=root.children[0].getObjectByName('Conquest').matrixWorld.clone().invert();
  for(const m of list){const g=m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld)),P=g.attributes.position,Q=g.attributes.normal,S=g.attributes._s,ix=g.index.array;m.visible=false;m.castShadow=false;
-  const loc=new Float32Array(P.count*3),ln=new Float32Array(P.count*3);for(let v=0;v<P.count;v++){pose0(S.getX(v),F);const c=Math.cos(F.a),s=Math.sin(F.a),y=P.getY(v)-F.y,z=P.getZ(v)-F.z;loc.set([P.getX(v),y*c+z*s,z*c-y*s],v*3);ln.set([Q.getX(v),Q.getY(v)*c+Q.getZ(v)*s,Q.getZ(v)*c-Q.getY(v)*s],v*3);}
+  const loc=new Float32Array(P.count*3),ln=new Float32Array(P.count*3);for(let v=0;v<P.count;v++){const F=poza(S.getX(v)),c=F.c,s=F.s,y=P.getY(v)-F.y,z=P.getZ(v)-F.z;loc.set([P.getX(v),y*c+z*s,z*c-y*s],v*3);ln.set([Q.getX(v),Q.getY(v)*c+Q.getZ(v)*s,Q.getZ(v)*c-Q.getY(v)*s],v*3);}
   if(m.name.includes('core')){const I=[];for(let t=0;t<ix.length;t+=3){const h=[0,1,2].map(e=>S.getX(ix[t+e])-CL);if(h.every(e=>e<.1)||h.every(e=>e>.62))I.push(ix[t],ix[t+1],ix[t+2]);}g.setIndex(I);   // jadro sa pri spone delí
    const e=new THREE.Mesh(g,m.material);e.receiveShadow=e.castShadow=true;e.frustumCulled=false;grp.add(e);cores.push({g,loc,ln,S});continue;}
   const by=new Map();for(let t=0;t<ix.length;t+=3){const k=S.getX(ix[t]).toFixed(2);if(!by.has(k))by.set(k,[]);by.get(k).push(ix[t],ix[t+1],ix[t+2]);}
   const pa=new THREE.BufferAttribute(loc,3),na=new THREE.BufferAttribute(ln,3);{const b=new THREE.BufferGeometry();b.setAttribute('position',pa);b.setAttribute('normal',na);if(m.material!==M.spona_logo){boxuv(b,0,S);g.setAttribute('uv',b.attributes.uv);}}const ca=g.attributes.color;
-  for(const [k,I] of by){const e=new THREE.BufferGeometry();e.setAttribute('position',pa);e.setAttribute('normal',na);e.setAttribute('color',ca);e.setAttribute('uv',g.attributes.uv);e.setIndex(I);const q=new THREE.Mesh(e,m.material);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;grp.add(q);const h=m.name.includes('clasp')?0:pol(+k);if(h&&+k<CL+.42){zapnute.push(q);}parts.push({q,h,i:seg(+k),d:+k-(sn[seg(+k)]+sn[seg(+k)+1])/2});}}
- zaver().forEach((e,h)=>{grp.add(e);rozopnute.push(e);parts.push({q:e,h,i:cl,d:CL-(sn[cl]+sn[cl+1])/2});});
+  for(const [k,I] of by){const h=m.name.includes('clasp')?0:pol(+k);if(h&&+k<CL+.42)continue;   // článok, ktorý je v zapnutej spone
+   const e=new THREE.BufferGeometry();e.setAttribute('position',pa);e.setAttribute('normal',na);e.setAttribute('color',ca);e.setAttribute('uv',g.attributes.uv);e.setIndex(I);const q=new THREE.Mesh(e,m.material);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;grp.add(q);parts.push({q,h,i:seg(+k),d:+k-(sn[seg(+k)]+sn[seg(+k)+1])/2});}}
+ zaver().forEach((e,h)=>{grp.add(e);parts.push({q:e,h,i:cl,d:CL-(sn[cl]+sn[cl+1])/2});});
  tahGrp=grp;o.getObjectByName('Conquest').add(grp);}
 // plynulá poloha a sklon remienka v dĺžke s (Hermitova krivka cez uzly)
 const smooth=(s,o,h)=>{const H=POL[h],i=cla(seg(s),H.a,H.b),L=l[i],k=(s-sn[i])/L,y=H.y,z=H.z,n=H.n;if(k<0||k>1){const j=k<0?i:i+1,d=s-sn[j];o.a=n[j];o.y=y[j]+Math.cos(o.a)*d;o.z=z[j]+Math.sin(o.a)*d;return o;}
  const k2=k*k,k3=k2*k,a=2*k3-3*k2+1,b=(k3-2*k2+k)*L,c=3*k2-2*k3,d=(k3-k2)*L;o.y=a*y[i]+b*Math.cos(n[i])+c*y[i+1]+d*Math.cos(n[i+1]);o.z=a*z[i]+b*Math.sin(n[i])+c*z[i+1]+d*Math.sin(n[i+1]);o.a=n[i]+(n[i+1]-n[i])*k;return o;};
-let ST,tahGrp;const kon=[];function koza(o){const c=o.getObjectByName('Conquest');ST=strap(M,smooth,malo);ST.grp.visible=false;c.add(ST.grp);o.traverse(m=>{if(m.isMesh&&m.name.startsWith('endlink'))kon.push(m);});}
+let ST,tahGrp;const kon=[];let poKozi=false,pas=0;const PAS=6;   // ťah a remienok sa samy vystriedajú po PAS sekundách
+// kožený remienok na začiatku nevidno, preto sa dorobí až po zobrazení hodiniek, po dávkach medzi snímkami;
+// orezaný celý sa vopred skompiluje a nahrá do grafickej karty, aby sa prvé prepnutie nezaseklo
+async function koza(c){let t=performance.now();const pauza=()=>{if(performance.now()-t<5)return;return ram().then(()=>{if(koniec)throw new Error('koniec');t=performance.now();});};
+ await ram();const q=await strap(M,smooth,malo,pauza);if(koniec)return;rezy([q.grp],'koza','longines');SMER.koza.value=1;celo.value=-99;
+ const d=[];q.grp.traverse(m=>{if(m.isMesh){d.push(m);m.visible=false;}});c.add(q.grp);tema();await r.compileAsync(q.grp,cam,scene);if(koniec)return;await nahraj(d);if(koniec)return;
+ ST=q;vidno();}
+async function nahraj(d){for(const q of d)for(const t of Object.values(q.material))if(t?.isTexture&&t.image&&!nahrate.has(t)){nahrate.add(t);r.initTexture(t);await ram();}
+ for(let i=0;i<d.length;i++){d[i].visible=true;if(i%8===7)await ram();}await ram();}
 // ---------- plynulá výmena remienka: nový sa odkrýva od puzdra ku koncom, starý pred ním mizne; oba sa zatiaľ hýbu
 // celo = vzdialenosť rozhrania od stredu hodiniek; smer: 1 nový (viditeľný pred rozhraním), -1 starý (za ním), 0 bez výmeny
 const stred={value:new THREE.Vector3()},celo={value:0},SMER={tah:{value:0},koza:{value:0}},C0=1.1,C1=11;
-const rez=(m,f)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,{stred,celo,smer:SMER[f]});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSvet;').replace('#include <project_vertex>','#include <project_vertex>\nvSvet=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSvet;uniform vec3 stred;uniform float celo,smer;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(smer!=0.&&smer*(distance(vSvet,stred)+1.5*(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5)-celo)>0.)discard;');};m.customProgramCacheKey=()=>'rez';return m;};
-function rezy(korene,f){const tien=rez(new THREE.MeshDepthMaterial(),f),kopie=new Map();for(const k of korene)k.traverse(m=>{if(!m.isMesh)return;if(!kopie.has(m.material))kopie.set(m.material,rez(m.material.clone(),f));m.material=kopie.get(m.material);m.customDepthMaterial=tien;});}
-let look='tah',vym=null;const vidno=()=>{const v=f=>vym?f===vym.novy||f===vym.stary:f===mode;ST.grp.visible=v('koza');tahGrp.visible=v('tah');kon.forEach(q=>q.visible=v('tah'));for(const f in SMER)SMER[f].value=vym?(f===vym.novy?1:-1):0;};
+// tým istým spôsobom sa vymenia celé hodinky (smerH, celoH); obe výmeny môžu bežať naraz
+const NIE={value:0},celoH={value:-9},SMERH={longines:{value:0},omega:{value:0}},REZ='uniform vec3 stred;uniform float celo,smer,celoH,smerH;',
+ zahod=p=>`{float dR=distance(${p},stred)+1.5*(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5);if((smer!=0.&&smer*(dR-celo)>0.)||(smerH!=0.&&smerH*(dR-celoH)>0.))discard;}`;
+const rez=(m,f,h)=>{const U={stred,celo,celoH,smer:SMER[f]||NIE,smerH:SMERH[h]};
+ if(m.isShaderMaterial){Object.assign(m.uniforms,U);m.fragmentShader=REZ+m.fragmentShader.replace('void main(){','void main(){'+zahod('vP'));return m;}
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSvet;').replace('#include <project_vertex>','#include <project_vertex>\nvSvet=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSvet;'+REZ).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+zahod('vSvet'));};m.customProgramCacheKey=()=>'rez';return m;};
+const hotove=new WeakSet();
+function rezy(korene,f,h){const tien=rez(new THREE.MeshDepthMaterial(),f,h),kopie=new Map();for(const k of korene)k.traverse(m=>{if(!m.isMesh||hotove.has(m))return;hotove.add(m);if(!kopie.has(m.material))kopie.set(m.material,rez(m.material.isShaderMaterial?m.material:m.material.clone(),f,h));m.material=kopie.get(m.material);m.customDepthMaterial=tien;});}
+let look='tah',vym=null;const vidno=()=>{const v=f=>vym?f===vym.novy||f===vym.stary:f===mode;if(ST)ST.grp.visible=v('koza');tahGrp.visible=v('tah');kon.forEach(q=>q.visible=v('tah'));for(const f in SMER)SMER[f].value=vym?(f===vym.novy?1:-1):0;};
 function vyber(m){if(!ST||m===look)return;look=m;if(vym)return;vym={novy:m,stary:mode,f:0,v:0};celo.value=C0;
- if(u<1){use(m);ox.set(px);oz.set(pz);for(let i=0;i<360;i++)step(HS);use(vym.stary);}vidno();}
-function vymena(dt){const c=look===vym.novy?1:-1;vym.v+=(c*.65-vym.v)*(1-Math.exp(-dt*7));vym.f+=vym.v*dt;celo.value=C0+(C1-C0)*vym.f;watch.getWorldPosition(stred.value);
+ vidno();}
+function vymena(dt){const c=look===vym.novy?1:-1;vym.v+=(c*.65-vym.v)*(1-Math.exp(-dt*7));vym.f+=vym.v*dt;celo.value=C0+(C1-C0)*vym.f;
  if(c>0?vym.f>=1:vym.f<=0){use(look);vym=null;vidno();}}
 const kazdy=f=>{if(!vym){f();return;}for(const m of[vym.novy,vym.stary]){use(m);f();}};
-const F={};const skin=()=>kazdy(skin1);function skin1(){polovice();if(mode==='koza'){ST.skin(u);return;}for(const q of rozopnute)q.visible=u>0;for(const q of zapnute)q.visible=!u;for(const p of parts){rigid(p.i,p.d,F,p.h);p.q.position.set(0,F.y,F.z);p.q.rotation.x=F.a;}
+// ---------- druhé hodinky: Omega sa stiahne až po zobrazení Longines, a len ak o ňu stránka stojí (onOmega); po každej celej otáčke sa hodinky vystriedajú
+let LG,OM=null,hod='longines',hv=null,uhol=0,striedaj=true,pyta=false;
+const vidnoH=()=>{const v=h=>hv?h===hv.novy||h===hv.stary:h===hod;LG.visible=v('longines');OM.grp.visible=v('omega');for(const h in SMERH)SMERH[h].value=hv?(h===hv.novy?1:-1):0;};
+function hodinky(h,rucne=true){if(!OM||h===hod)return;if(rucne)striedaj=false;uhol=0;const s=hod;hod=h;if(pokoj)hv=null;else if(!hv)hv={novy:h,stary:s,f:0,v:0};vidnoH();onHodinky(h);}
+function vymenaH(dt){const c=hod===hv.novy?1:-1;hv.v+=(c*.6-hv.v)*(1-Math.exp(-dt*5));hv.f+=hv.v*dt;celoH.value=-.8+12.3*hv.f;if(c>0?hv.f>=1:hv.f<=0){hv=null;vidnoH();}}
+const vlna=(r,h)=>{const W=VLNA,e0=Math.min(1,r/3.6),e=e0*e0*(3-2*e0),f=W.k*r-W.w*cas+h*2.1;return -W.sag*r/7+(pokoj?0:W.A*e*(Math.sin(f)+.32*Math.sin(f*.53-cas*.41+1.3+h)))+(h?-1:1)*lag*e;};
+const ram=()=>new Promise(f=>requestAnimationFrame(f));
+async function nacitajOmegu(){pyta=true;try{const {omega}=await import(base+'omega.v1.js');if(koniec)return;const m=await omega({THREE,SM,M,boxuv,datum:dt,SVET,okolie:odrazy.uniforms.okolie,max:16,snimok:ram});if(koniec)return;
+ rezy([m.grp],null,'omega');m.grp.scale.setScalar(.96);m.grp.position.z=.6;m.poloz(vlna);
+ // nahratie do grafickej karty po malých dávkach: hodinky sú zatiaľ celé orezané, takže otáčanie sa nezasekne
+ SMERH.omega.value=1;celoH.value=-99;const d=[];m.grp.traverse(q=>{if(q.isMesh){d.push(q);q.visible=false;}});m.grp.updateMatrixWorld(true);watch.add(m.grp);tema();await r.compileAsync(m.grp,cam,scene);
+ await nahraj(d);if(koniec)return;OM=m;vidnoH();uhol=0;onOmega();}catch(e){console.warn('Omega',e);}}
+const nahrate=new Set();
+const F={};const skin=()=>kazdy(skin1);function skin1(){polovice();if(mode==='koza'){ST.skin();return;}for(const p of parts){rigid(p.i,p.d,F,p.h);p.q.position.set(0,F.y,F.z);p.q.rotation.x=F.a;}
  for(const c of cores){const P=c.g.attributes.position,Q=c.g.attributes.normal;for(let v=0;v<P.count;v++){at(c.S.getX(v),F);const C=Math.cos(F.a),S=Math.sin(F.a),t=c.loc[v*3+1],n=c.loc[v*3+2],a=c.ln[v*3+1],b=c.ln[v*3+2];P.setXYZ(v,c.loc[v*3],F.y+t*C-n*S,F.z+t*S+n*C);Q.setXYZ(v,c.ln[v*3],a*C-b*S,a*S+b*C);}P.needsUpdate=Q.needsUpdate=true;}}
 // ---------- otáčanie hodiniek rukou
-// východzí uhol: pohľad zboku na korunku, dvanástka naklonená doprava; v ňom sa hodinky aj rozopnú
-const home=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-92*D,-18*D,'ZXY'));watch.quaternion.copy(home);q0.copy(home);const Z0=malo?1.1:.9,Z1=Z0,Y0=1.75,Y1=malo?1.5:1.1,X0=0,X1=0;const X=new THREE.Vector3(1,0,0),Yy=new THREE.Vector3(0,1,0),tq=new THREE.Quaternion();
-let toc=0,ruka=0,vx=0,vy=0,zoom=Z0,back=false,start=0;const pt=new Map();let pinch=0;const turn=(a,b)=>watch.quaternion.premultiply(tq.setFromAxisAngle(Yy,a)).premultiply(tq.setFromAxisAngle(X,b)).normalize();
+// východzí uhol: ciferník mierne z boku, korunka vpravo hore, dvanástka naklonená doľava
+const home=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(.807,.392,.441).normalize(),new THREE.Vector3(-.306,.917,-.256).normalize(),new THREE.Vector3(-.505,.072,.860).normalize())).normalize();watch.quaternion.copy(home);const Y1=malo?1.5:1.1;const X=new THREE.Vector3(1,0,0),Yy=new THREE.Vector3(0,1,0),tq=new THREE.Quaternion();
+let toc=0,ruka=0,vx=0,vy=0,zoom=malo?1.1:.9,back=false;const pt=new Map();let pinch=0;const turn=(a,b)=>watch.quaternion.premultiply(tq.setFromAxisAngle(Yy,a)).premultiply(tq.setFromAxisAngle(X,b)).normalize();
 el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);vx=vy=0;back=false;pinch=0;el.style.cursor='grabbing';});
 el.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;if(pt.size>1){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)size(zoom*pinch/d);pinch=d;return;}const k=.0065;vx+=dx*k;vy+=dy*k;});
 const up=e=>{pt.delete(e.pointerId);pinch=0;if(!pt.size)el.style.cursor='';};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -218,7 +233,7 @@ const kamera=()=>31*(zoom+(ZC-zoom)*pr);
 el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(pt.size)blok=true;const a=el.getBoundingClientRect();kur=[e.clientX-a.left,e.clientY-a.top];});
 el.addEventListener('pointerleave',()=>{kur=null;});
 function priblizenie(dt,n){let v=false;if(kur){watch.getWorldPosition(v3).project(cam);v=Math.hypot((v3.x+1)/2*pw-kur[0],(1-v3.y)/2*ph-kur[1])<2.25/(cam.position.z*Math.tan(10*D))*kh/2;}
- if(!v&&!pt.size)blok=false;nad=v&&!blok&&u===1;if(nad)ruka=n;
+ if(!v&&!pt.size)blok=false;nad=v&&!blok;if(nad)ruka=n;
  if(pokoj){pr=+nad;prv=0;}else{const o=6.5;prv+=((nad-pr)*o*o-2*o*prv)*dt;pr=cla(pr+prv*dt,0,1);}
  if(nad)watch.quaternion.slerp(CELO,pokoj?1:1-Math.exp(-dt*8*pr));cam.position.z=kamera();}
 // záber je počítaný pre kotvu; plátno z neho ukazuje širší výrez, takže sa ťah pri otáčaní neoreže
@@ -226,23 +241,23 @@ function size(z){zoom=Math.max(.35,Math.min(1.8,z));const w=el.clientWidth,h=el.
 // prepnutie svetlej a tmavej témy: vymenia sa odlesky
 function tema(){odrazy.uniforms.okolie.value=tmava()?.6:1;const n=tmava()?STU.tma:STU.svetlo,o=scene.environment;if(n===o)return;scene.environment=n;scene.traverse(m=>{if(m.isMesh&&m.material.envMap===o)m.material.envMap=n;});M.brus.envMap=n;}
 const mo=new MutationObserver(tema),mq=matchMedia('(prefers-color-scheme:dark)');mo.observe(document.documentElement,{attributeFilter:['data-theme']});mq.addEventListener('change',tema);
-const qp=home.clone();let last=0,acc=0;const HS=1/240;for(let i=0;i<720;i++)step(HS);
-let raf=0;function frame(n){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;
+// kým hodinky nie sú pripravené, nekreslí sa nič; prvá snímka je už rozopnutý ťah vo vlnení (tá istá je v statickom obrázku)
+const qp=home.clone();let last=0,raf=0,bezi=false;const frame=n=>{raf=requestAnimationFrame(frame);if(bezi)obraz(n);};
+function spusti(){bezi=true;last=ruka=performance.now();obraz(last);}
+function obraz(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  const e=1-Math.exp(-dt*(pt.size?22:5));turn(vx*e,vy*e);vx-=vx*e;vy-=vy*e;if(back){watch.quaternion.slerp(home,1-Math.exp(-dt*5));ruka=n;if(watch.quaternion.angleTo(home)<.01)back=false;}
  priblizenie(dt,n);
- // samočinné vodorovné otáčanie: celá otáčka za 24 s, po rozopnutí; ruka alebo kurzor ho zastaví a potom sa plynulo rozbehne
- if(pt.size||Math.abs(vx)+Math.abs(vy)>.002)ruka=n;const ciel=!pokoj&&u===1&&n-ruka>900?Math.PI*2/24:0;toc+=(ciel-toc)*(1-Math.exp(-dt*(ciel?1.2:9)));if(toc>1e-4)turn(toc*dt,0);
- if(H&&!start)start=n+(pokoj?0:1100);
- if(start&&n>start&&u<1){const p=u;u=pokoj?1:Math.min(1,(n-start)/2600);u=u<1?u*u*(3-2*u):1;size(zoom+(Z1-Z0)*(u-p));}   // rozopnutie
- if(u<1){acc+=dt;const k=Math.floor(acc/HS);acc-=k*HS;qz.copy(q0);kazdy(()=>{q0.copy(qz);inertia();for(let i=0;i<k;i++)step(HS);});}else q0.copy(watch.quaternion);
+ // samočinné vodorovné otáčanie: celá otáčka za 24 s, začne chvíľu po zobrazení; ruka alebo kurzor ho zastaví a potom sa plynulo rozbehne
+ if(pt.size||Math.abs(vx)+Math.abs(vy)>.002)ruka=n;const ciel=!pokoj&&n-ruka>900?Math.PI*2/24:0;toc+=(ciel-toc)*(1-Math.exp(-dt*(ciel?1.2:9)));if(toc>1e-4)turn(toc*dt,0);
  // zotrvačnosť rozopnutých koncov: pri otáčaní zaostávajú a dopružia
  if(dt){qi.copy(qp).invert().multiply(watch.quaternion);wx=cla(2*qi.x*Math.sign(qi.w||1)/dt,-6,6);qp.copy(watch.quaternion);lagv+=(-26*lag-4.2*lagv)*dt;lag=cla(lag+(lagv-wx*.8)*dt,-1.1,1.1);}
- cas+=dt;plav.position.x=X0*(1-u)+X1*u;if(!pokoj){{const k=u*(1-.8*pr);plav.rotation.set(.045*k*Math.sin(cas*.52),.06*k*Math.sin(cas*.37+1),.03*k*Math.sin(cas*.44+2));}plav.position.y=Y0*(1-u)+(Y1+.12*Math.sin(cas*.6))*u;}else plav.position.y=Y0*(1-u)+Y1*u;plav.position.y*=1-pr;
- if(H){if(vym)vymena(dt);skin();const t=new Date(),s=Math.floor((t.getSeconds()+t.getMilliseconds()/1000)*5)/5,m=t.getMinutes()+s/60,h=t.getHours()%12+m/60;Se.rotation.z=-s*6*D;Mi.rotation.z=-m*6*D;H.rotation.z=-h*30*D;date(t.getDate());}
+ cas+=dt;if(!pokoj){const k=1-.8*pr;plav.rotation.set(.045*k*Math.sin(cas*.52),.06*k*Math.sin(cas*.37+1),.03*k*Math.sin(cas*.44+2));}
+ plav.position.y=(Y1+(pokoj?0:.12*Math.sin(cas*.6)))*(1-pr);
+ watch.getWorldPosition(stred.value);if(vym)vymena(dt);else if(ST&&!pokoj&&!hv&&hod==='longines'&&!nad&&!pt.size&&(pas+=dt)>PAS){pas=0;vyber(mode==='tah'?'koza':'tah');}if(hv)vymenaH(dt);if(LG.visible)skin();if(OM?.grp.visible)OM.poloz(vlna);if(onOmega&&poKozi&&!pyta)nacitajOmegu();uhol+=toc*dt;if(uhol>=Math.PI*2&&striedaj&&!hv)hodinky(hod==='omega'?'longines':'omega',false);const t=new Date(),s=Math.floor((t.getSeconds()+t.getMilliseconds()/1000)*5)/5,m=t.getMinutes()+s/60,h=t.getHours()%12+m/60;Se.rotation.z=-s*6*D;Mi.rotation.z=-m*6*D;H.rotation.z=-h*30*D;if(OM){OM.Se.rotation.z=Se.rotation.z;OM.Mi.rotation.z=Mi.rotation.z;OM.H.rotation.z=H.rotation.z;}date(t.getDate());
  r.render(scene,cam);}
 const ro=new ResizeObserver(()=>size(zoom));ro.observe(el);ro.observe(kotva);
 // kreslí sa len vtedy, keď sú hodinky na obrazovke
 const io=new IntersectionObserver(([e])=>{cancelAnimationFrame(raf);if(e.isIntersecting&&!koniec){last=performance.now();raf=requestAnimationFrame(frame);}});io.observe(el);
-return{vyber,watch,snimka:()=>{r.render(scene,cam);return r.domElement.toDataURL('image/png');},
+return{hodinky,watch,cam,snimka:()=>{r.render(scene,cam);return r.domElement.toDataURL('image/png');},
  destroy(){koniec=true;cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();mq.removeEventListener('change',tema);scene.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const v of Object.values(m.material))if(v?.isTexture)v.dispose();m.material.dispose();}});r.dispose();r.forceContextLoss();r.domElement.remove();}};
 }

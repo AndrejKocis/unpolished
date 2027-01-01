@@ -48,9 +48,11 @@ const sk = {
     heroSubtitle: "Vnútri servisované, zvonka nedotknuté. Puzdro, ciferník aj patina ostávajú také, aké ich spravil čas.",
     heroCta: "Prezrieť kolekciu",
     heroAlt: "Vintage hodinky s nelešteným puzdrom",
-    hero3dLabel: "Longines Conquest Calendar v 3D s aktuálnym časom, otáčajte potiahnutím alebo šípkami",
-    hero3dStrapLabel: "Ťah alebo remienok",
-    hero3dStraps: { tah: "Oceľový ťah", koza: "Hladká koža" },
+    hero3dLabels: {
+      longines: "Longines Conquest Calendar v 3D s aktuálnym časom, otáčajte potiahnutím alebo šípkami",
+      omega: "Omega Seamaster Professional v 3D s aktuálnym časom, otáčajte potiahnutím alebo šípkami",
+    },
+    hero3dWatchLabel: "Výber hodiniek",
     lugsAlt: "Detail neleštených lugov — Longines Ultra-Chron",
     trust: [
       "Overené odborníkom",
@@ -339,9 +341,11 @@ const en: Dictionary = {
     heroSubtitle: "Serviced inside, untouched outside. Case, dial and patina stay as time made them.",
     heroCta: "Browse the collection",
     heroAlt: "Vintage watch with an unpolished case",
-    hero3dLabel: "Longines Conquest Calendar in 3D showing the current time, drag or use arrow keys to rotate",
-    hero3dStrapLabel: "Bracelet or strap",
-    hero3dStraps: { tah: "Steel bracelet", koza: "Smooth leather" },
+    hero3dLabels: {
+      longines: "Longines Conquest Calendar in 3D showing the current time, drag or use arrow keys to rotate",
+      omega: "Omega Seamaster Professional in 3D showing the current time, drag or use arrow keys to rotate",
+    },
+    hero3dWatchLabel: "Choose a watch",
     lugsAlt: "Close-up of unpolished lugs — Longines Ultra-Chron",
     trust: [
       "Vetted by an expert",
@@ -627,9 +631,11 @@ const cs: Dictionary = {
     heroSubtitle: "Uvnitř servisované, zvenku nedotčené. Pouzdro, ciferník i patina zůstávají takové, jaké je udělal čas.",
     heroCta: "Prohlédnout kolekci",
     heroAlt: "Vintage hodinky s neleštěným pouzdrem",
-    hero3dLabel: "Longines Conquest Calendar ve 3D s aktuálním časem, otáčejte tažením nebo šipkami",
-    hero3dStrapLabel: "Tah nebo řemínek",
-    hero3dStraps: { tah: "Ocelový tah", koza: "Hladká kůže" },
+    hero3dLabels: {
+      longines: "Longines Conquest Calendar ve 3D s aktuálním časem, otáčejte tažením nebo šipkami",
+      omega: "Omega Seamaster Professional ve 3D s aktuálním časem, otáčejte tažením nebo šipkami",
+    },
+    hero3dWatchLabel: "Výběr hodinek",
     lugsAlt: "Detail neleštěných oušek — Longines Ultra-Chron",
     trust: [
       "Ověřeno odborníkem",

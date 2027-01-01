@@ -91,12 +91,6 @@
   box-shadow: none !important;
 }
 
-/* Jediná výnimka: krúžky na výber ťahu a remienka pri 3D hodinkách. */
-.swatch,
-.swatch * {
-  border-radius: 50% !important;
-}
-
 /* V Tailwind v4 majú nevrstvené (unlayered) pravidlá prednosť pred @layer
    utilities bez ohľadu na špecifickosť — bez @layer base by tieto pravidlá
    prebili napr. text-white na tlačidlách. */

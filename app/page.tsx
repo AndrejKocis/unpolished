@@ -54,9 +54,8 @@ function HomeContent({
           <div className="relative order-1 lg:static lg:order-2">
             <HeroWatch3D
               alt={dict.home.heroAlt}
-              label={dict.home.hero3dLabel}
-              strapLabel={dict.home.hero3dStrapLabel}
-              straps={dict.home.hero3dStraps}
+              labels={dict.home.hero3dLabels}
+              watchLabel={dict.home.hero3dWatchLabel}
             />
           </div>
         </div>
