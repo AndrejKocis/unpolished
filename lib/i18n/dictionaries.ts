@@ -53,6 +53,7 @@ const sk = {
       omega: "Omega Seamaster Professional v 3D s aktuálnym časom, otáčajte potiahnutím alebo šípkami",
     },
     hero3dWatchLabel: "Výber hodiniek",
+    hero3dBeat: { value: "2,5 Hz", rate: "18 000 tiknutí za hodinu", slow: "Spomalené 12×" },
     lugsAlt: "Detail neleštených lugov — Longines Ultra-Chron",
     trust: [
       "Overené odborníkom",
@@ -346,6 +347,7 @@ const en: Dictionary = {
       omega: "Omega Seamaster Professional in 3D showing the current time, drag or use arrow keys to rotate",
     },
     hero3dWatchLabel: "Choose a watch",
+    hero3dBeat: { value: "2.5 Hz", rate: "18,000 ticks per hour", slow: "Slowed down 12×" },
     lugsAlt: "Close-up of unpolished lugs — Longines Ultra-Chron",
     trust: [
       "Vetted by an expert",
@@ -636,6 +638,7 @@ const cs: Dictionary = {
       omega: "Omega Seamaster Professional ve 3D s aktuálním časem, otáčejte tažením nebo šipkami",
     },
     hero3dWatchLabel: "Výběr hodinek",
+    hero3dBeat: { value: "2,5 Hz", rate: "18 000 tiknutí za hodinu", slow: "Zpomaleno 12×" },
     lugsAlt: "Detail neleštěných oušek — Longines Ultra-Chron",
     trust: [
       "Ověřeno odborníkem",

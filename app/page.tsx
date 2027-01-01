@@ -56,6 +56,7 @@ function HomeContent({
               alt={dict.home.heroAlt}
               labels={dict.home.hero3dLabels}
               watchLabel={dict.home.hero3dWatchLabel}
+              beat={dict.home.hero3dBeat}
             />
           </div>
         </div>

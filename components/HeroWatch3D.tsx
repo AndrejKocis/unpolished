@@ -18,19 +18,20 @@ type ViewerModule = {
       onError: () => void;
       onOmega?: () => void;
       onHodinky: (watch: Watch) => void;
+      onDetail: (detail: number) => void;
     },
   ) => Viewer;
 };
 
 // Predpripravený balík (three.js + hodinky), zdroj a zostavenie: scripts/hero3d.
-const VIEWER_URL = "/hero/3d/viewer.v3.js";
+const VIEWER_URL = "/hero/3d/viewer.v4.js";
 const MODEL_URL = "/hero/3d/model.v2.glb";
 const DATA_URLS = [
   MODEL_URL,
   "/hero/3d/draco/draco_wasm_wrapper.js",
   "/hero/3d/draco/draco_decoder.wasm",
 ];
-const POSTER_URL = "/hero/watch-3d.v3.webp";
+const POSTER_URL = "/hero/watch-3d.v4.webp";
 
 // Omega je zatiaľ schovaná: bez nej sa nesťahuje a prepínač hodiniek sa neukáže.
 const SHOW_OMEGA: boolean = false;
@@ -50,10 +51,12 @@ export function HeroWatch3D({
   alt,
   labels,
   watchLabel,
+  beat,
 }: {
   alt: string;
   labels: Record<Watch, string>;
   watchLabel: string;
+  beat: { value: string; rate: string; slow: string };
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -61,6 +64,8 @@ export function HeroWatch3D({
   const [ready, setReady] = useState(false);
   const [watch, setWatch] = useState<Watch>("longines");
   const [omegaReady, setOmegaReady] = useState(false);
+  // 0 nič, 1 zotrvačka je vybratá pred kamerou, 2 spomalený záber na vlások
+  const [detail, setDetail] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +84,7 @@ export function HeroWatch3D({
           onError: () => {},
           onOmega: SHOW_OMEGA ? () => !cancelled && setOmegaReady(true) : undefined,
           onHodinky: (next) => !cancelled && setWatch(next),
+          onDetail: (next) => !cancelled && setDetail(next),
         });
       } catch {
         // Bez WebGL alebo bez siete ostane statická snímka.
@@ -131,6 +137,19 @@ export function HeroWatch3D({
             sizes="(min-width: 1024px) 70vw, 150vw"
             className={`object-cover transition-opacity duration-700 ${ready ? "opacity-0" : ""}`}
           />
+        </div>
+        {/* Frekvencia kalibru vedľa vybratej zotrvačky */}
+        <div
+          aria-hidden={!detail}
+          className={`absolute bottom-0 left-0 transition-opacity duration-700 md:bottom-[18%] lg:bottom-0 lg:-left-6 ${detail ? "" : "opacity-0"}`}
+        >
+          <p className="font-serif text-32 leading-none text-ink lg:text-48">{beat.value}</p>
+          <p className="mt-2 text-sm text-ink-muted">{beat.rate}</p>
+          <p
+            className={`text-sm text-ink-muted transition-opacity duration-700 ${detail === 2 ? "" : "opacity-0"}`}
+          >
+            {beat.slow}
+          </p>
         </div>
         {omegaReady && (
           <div role="group" aria-label={watchLabel} className="pointer-events-auto absolute bottom-2 left-0 flex">

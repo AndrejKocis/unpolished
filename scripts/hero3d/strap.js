@@ -1,6 +1,6 @@
 // kožený remienok: geometria sa počíta z reťaze (stanice po dĺžke), pracka a pútka sú tuhé diely
 import * as THREE from 'three';
-export const SB=6.75,TAIL=2.95,BAR=[1.89,-.41];
+export const SB=5.9,TAIL=1.32,BAR=[1.89,-.41];
 const A0=.72,R=BAR[0]/Math.sin(A0),TH=2*Math.PI-2*A0;export const LEN=R*TH;           // pokojový tvar = oblúk okolo zápästia
 export const restL=s=>{const q=A0+s/R;return[BAR[0]+R*(Math.sin(q)-Math.sin(A0)),BAR[1]+R*(Math.cos(q)-Math.cos(A0))];};
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -32,12 +32,12 @@ export async function strap(M,xform,malo,pauza){
     for(let i=0;i<=n;i++){const u=i/n,x=xx(x0+(u-.5)*l),y=yy(k,v+(u-.5)*l*sk+.022*Math.sin(u*7+f1)+.010*Math.sin(u*19+f2)),z=Math.sin(u*Math.PI)**.7*sila;if(i&&Math.abs((x/q)-SW/2)<w){const c=(G,wd,col,o)=>{G.lineWidth=wd*q;G.strokeStyle=col;G.beginPath();G.moveTo(px,py+o*q);G.lineTo(x,y+o*q);G.stroke();};
       c(g,.026,`rgba(186,122,76,${.10*z})`,-.014);c(g,.004+.009*z,`rgba(38,17,8,${.42*z})`,0);c(b,.045,`rgba(255,255,255,${.10*z})`,-.026);c(b,.045,`rgba(255,255,255,${.10*z})`,.026);c(b,.010+.014*z,`rgba(0,0,0,${.55*z})`,0);if(!vet&&rn()<.045)zahyb(v+(u-.5)*l*sk,sila*.7,[x0+(u-.5)*l]);}px=x;py=y;}};
    for(let i=0;i<85;i++){await pauza();zahyb(k?LEN-.2-rn()**1.4*2.8:.2+rn()**1.4*2.8,.3+rn()*.6);}
-   if(k){for(const d of[SB-.95,SB-.4,SB+.15,SB+.70,SB+1.25])for(let i=0;i<(d===SB+.70?34:11);i++){await pauza();zahyb(d+(rn()-.5)*.42,d===SB+.70?.6+rn()*.4:.3+rn()*.4);}}else for(let i=0;i<45;i++){await pauza();zahyb(SB-.35-rn()*2.2,.3+rn()*.5);}
+   if(k){for(const d of[SB-.4,SB+.15,SB+.70,SB+1.25,SB+1.8])for(let i=0;i<(d===SB+.70?34:11);i++){await pauza();zahyb(d+(rn()-.5)*.42,d===SB+.70?.6+rn()*.4:.3+rn()*.4);}}else for(let i=0;i<45;i++){await pauza();zahyb(SB-.35-rn()*2.2,.3+rn()*.5);}
    for(let i=0;i<60;i++){await pauza();zahyb(A+rn()*len,.15+rn()*.3);}
    // odtlačok pracky a pútok
    if(k)for(const [v,o] of[[SB+.60,1],[SB+.05,.45],[SB-.72,.5],[SB-1.78,.35]]){const y=yy(1,v),h=.10*q,f=(G,col,al)=>{const u=G.createLinearGradient(0,y-h,0,y+h);u.addColorStop(0,`rgba(${col},0)`);u.addColorStop(.5,`rgba(${col},${al*o})`);u.addColorStop(1,`rgba(${col},0)`);G.fillStyle=u;G.fillRect(0,y-h,CW,2*h);};f(g,'34,15,7',.40);f(b,'0,0,0',.45);}
    // stmavnuté okolie dierok
-   if(k)for(const d of[SB-2.05,SB-1.5,SB-.95,SB-.4,SB+.15,SB+.70,SB+1.25]){const m=d===SB+.70;flak(g,xx(0),yy(1,d),(m?.30:.15)*q,.75,'26,11,5',m?.6:.4);flak(b,xx(0),yy(1,d),(m?.22:.12)*q,.8,'0,0,0',m?.6:.35);}
+   if(k)for(const d of[SB-.4,SB+.15,SB+.70,SB+1.25,SB+1.8]){const m=d===SB+.70;flak(g,xx(0),yy(1,d),(m?.30:.15)*q,.75,'26,11,5',m?.6:.4);flak(b,xx(0),yy(1,d),(m?.22:.12)*q,.8,'0,0,0',m?.6:.35);}
    // škrabance a drobné odreniny až na svetlú kožu
    for(let i=0;i<95;i++){await pauza();const x=rn()*CW,y=yy(k,A+rn()*len),l=(.04+rn()**2*.55)*q,t=rn()*6.283,al=.12+rn()*.34;for(const [G,col,a2] of[[g,'196,136,90',al],[b,'0,0,0',al*.8]]){G.lineWidth=(.004+rn()*.007)*q;G.strokeStyle=`rgba(${col},${a2})`;G.beginPath();G.moveTo(x,y);G.quadraticCurveTo(x+Math.cos(t+.2)*l*.5,y+Math.sin(t+.2)*l*.5,x+Math.cos(t)*l,y+Math.sin(t)*l);G.stroke();}}
    for(let i=0;i<34;i++){await pauza();const z=rn()<.6,v=A+rn()*len,w=hw(v,!!k),x=xx(z?(rn()<.5?-1:1)*(w-rn()*.10):(rn()-.5)*2*w);for(let j=0;j<7;j++)flak(g,x+(rn()-.5)*.09*q,yy(k,v)+(rn()-.5)*.14*q,(.010+rn()*.026)*q,.6+rn()*.8,'186,128,84',.25+rn()*.4);}
@@ -74,7 +74,7 @@ export async function strap(M,xform,malo,pauza){
  const at=(h,s,...o)=>{const g=new THREE.Group();g.add(...o);o.forEach(m=>{m.traverse(q=>{q.castShadow=q.receiveShadow=true;q.frustumCulled=false;});});grp.add(g);rig.push({g,s,h});return g;};
  const mesh=(g,m)=>new THREE.Mesh(g,m);
  // dierky
- await pauza();for(const s of[SB-2.05,SB-1.5,SB-.95,SB-.4,SB+.15,SB+.70,SB+1.25]){const c=mesh(new THREE.CircleGeometry(.052,24),hole),q=mesh(new THREE.TorusGeometry(.054,.010,8,28),edge.clone());q.material.vertexColors=false;const naj=s===SB+.70;c.scale.y=q.scale.y=naj?1.95:1.3;if(naj)c.scale.x=q.scale.x=1.12;const n=off(s,true)+topY(0,s,true);c.position.z=n+.003;q.position.z=n;at(1,s,c,q);}
+ await pauza();for(const s of[SB-.4,SB+.15,SB+.70,SB+1.25,SB+1.8]){const c=mesh(new THREE.CircleGeometry(.052,24),hole),q=mesh(new THREE.TorusGeometry(.054,.010,8,28),edge.clone());q.material.vertexColors=false;const naj=s===SB+.70;c.scale.y=q.scale.y=naj?1.95:1.3;if(naj)c.scale.x=q.scale.x=1.12;const n=off(s,true)+topY(0,s,true);c.position.z=n+.003;q.position.z=n;at(1,s,c,q);}
  // pracka: rám, tŕň, stĺpik
  const v=(x,y,z)=>new THREE.Vector3(x,y,z),cu=p=>new THREE.CatmullRomCurve3(p,false,'centripetal');
  const fr=mesh(new THREE.TubeGeometry(cu([v(-.80,-.05,0),v(-.81,.10,.03),v(-.82,.34,.12),v(-.79,.52,.185),v(-.70,.605,.205),v(-.52,.63,.21),v(0,.635,.21),v(.52,.63,.21),v(.70,.605,.205),v(.79,.52,.185),v(.82,.34,.12),v(.81,.10,.03),v(.80,-.05,0)]),160,.058,16),steel);
