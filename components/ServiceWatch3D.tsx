@@ -57,7 +57,7 @@ type Texts = {
 };
 
 // Predpripravený balík (three.js + strojček), zdroj a zostavenie: scripts/hero3d. Poradie krokov určuje poruchy.js.
-const VIEWER_URL = "/hero/3d/servis.v1.js";
+const VIEWER_URL = "/hero/3d/servis.v2.js";
 const POSTER_URL = "/service/caliber.v1.webp";
 const REPAIRS: Repair[] = ["cistenie", "pruzina", "vlasok", "beat"];
 const FULL_RESERVE = 39;
