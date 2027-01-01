@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-type Repair = "cistenie" | "pruzina" | "vlasok" | "beat";
+type Repair = "cistenie" | "pruzina" | "vlasok" | "beat" | "kamen" | "cap";
 type Reading = {
   amp: number;
   signal: boolean;
@@ -57,9 +57,9 @@ type Texts = {
 };
 
 // Predpripravený balík (three.js + strojček), zdroj a zostavenie: scripts/hero3d. Poradie krokov určuje poruchy.js.
-const VIEWER_URL = "/hero/3d/servis.v3.js";
+const VIEWER_URL = "/hero/3d/servis.v4.js";
 const POSTER_URL = "/service/caliber.v1.webp";
-const REPAIRS: Repair[] = ["cistenie", "pruzina", "vlasok", "beat"];
+const REPAIRS: Repair[] = ["cistenie", "pruzina", "kamen", "cap", "vlasok", "beat"];
 const FULL_RESERVE = 39;
 const HEALTHY: Reading = { amp: 300, signal: true, rate: 6, be: 0.3, res: FULL_RESERVE, sum: 0 };
 const TICK_COLOR = "#d9a441";
@@ -309,7 +309,7 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
     <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:py-16">
       <h2 className="font-serif text-24">{texts.title}</h2>
       <p className="mt-2 max-w-[640px] text-15 text-ink-muted">{texts.intro}</p>
-      <div role="group" aria-label={texts.choose} className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div role="group" aria-label={texts.choose} className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-3">
         {REPAIRS.map((key) => (
           <button
             key={key}
@@ -348,7 +348,7 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5 lg:justify-center">
-          <div className="min-h-[168px]">
+          <div className="min-h-[232px] sm:min-h-[168px]">
             <div aria-live="polite">
               {repair && (
                 <p className="text-13 text-ink-muted">

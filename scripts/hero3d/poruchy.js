@@ -11,7 +11,10 @@ const ZAKLAD={poi:0,rot:0,nm:0,koh:0,km:0,mk:0,str:0,tr:0,st:0,kr:0,rat:0,cw:0,b
  s:700,cx:0,cy:0,sk:0,h:PLNA,eta:1,dob:1,rate:6,be:.3,sum:0,spi:0,zap:0,vin:0,drz:0,
  bat:0,cist:0,odp:0,olv:0,oli:0,kv:0,
  det:0,zv:2.5,zh:0,sila:1,tem:1,kriv:0,pin:0,znac:0,kon:0,beo:0,kvi:0,lin:0,stoj:0,na:0,toc:0,pust:0,
- bdet:0,ot:0,vk:0,nat:0,kor:0,pre:0,uv:0,kop:0,trh:0,nap:0,pra:0,jas:0,zlom:0,p1:0,p2:0,w:1,prek:0};
+ bdet:0,ot:0,vk:0,nat:0,kor:0,pre:0,uv:0,kop:0,trh:0,nap:0,pra:0,jas:0,kol:0,vl:0,
+ // rez ložiskom (lozisko.js): zos obrátený mostík na podložke, tl starý kameň von, vs/vy výstružník, nk nový kameň, kh jeho hĺbka, ra razník, hyb pohyb vo vôli, mv značka vôle,
+ // pr olej v trhline, sp špina, op vydretie čapu, pz čap zblízka, ob pôvodný obrys, ja čapovačka, ls/br/le leštenie, ri nový čap, iv olejnička
+ lab:0,zos:0,tl:0,vs:0,vy:0,nk:0,kh:0,ra:0,hyb:0,mv:0,tc:0,ol:0,pr:0,sp:0,op:0,pz:0,ob:0,ja:0,ls:0,br:0,le:0,ri:0,ot2:0,iv:0,zlom:0,p1:0,p2:0,w:1,prek:0};
 // zmeny: [veličina, cieľ, od, do (sekundy od začiatku kroku), priebeh]; rad: diely po sebe s odstupom
 const rad=(d,na,od,krok,dl)=>d.map((n,i)=>[n,na,od+i*krok,od+i*krok+dl]),zaber=(s,cx,cy,a,b)=>[['s',s,a,b],['cx',cx,a,b],['cy',cy,a,b]],STOL=1420;
 const DOLE=['rat','cw','bb','cen','bar'],KOLESA=['mk','str','tr','st','kr'],SPAT=['bar','cen','bb','cw','rat','kr','st','tr','str','mk'];
@@ -60,6 +63,31 @@ export const DEJE={
   {d:8,k:[...zaber(480,0,0,0,2),['sk',20,0,2],['kvi',1,.4,1.8],['stoj',1,1.4,3],['lin',1,2.6,4.6]]},
   {d:12,k:[['na',1,0,1.8],['toc',.89,2.2,4],['pust',.89,4.4,6],['toc',1,7,8],['pust',1,8.2,9.2],['na',0,10,11.4],['be',.1,8,9]]},
   {d:10,k:[['lin',0,0,.8],['kvi',0,.3,1.2],['stoj',0,.8,2.4],...VRAT,['drz',0,7,8],['rate',6,0,.1],['eta',1,0,.1]]}]};
+// Rozobratie až po mostík prevodu: najprv povoliť pružinu, potom zotrvačka, kotva a mostík
+const CESTA=[['poi',1,0,2.2],['rot',1,1.6,3.8],['nm',1,3.2,6.2],...zaber(STOL,0,0,.2,3.4),['zap',1,6,6.5],['h',0,6.4,9.6],['vin',7,6.4,9.8,'rovno'],['zap',0,9.8,10.2],['koh',1,9.6,12.4],['km',1,11.8,14.2],['mk',1,13.6,16.2]],
+ SPOLU=(t,...x)=>[...x,['km',0,t,t+2],['koh',0,t+1.2,t+3.4],['nm',0,t+2.8,t+5],['rot',0,t+4.2,t+6.2],['poi',0,t+5.4,t+7.2],...zaber(700,0,0,t+3.6,t+6.6),['vin',0,t+6.8,t+10.2,'rovno'],['h',39,t+6.8,t+10.2]],LOZ=[37,68],DET=760;
+Object.assign(ZACIATOK,{kamen:{eta:.50,rate:-18,be:.5,sum:1,kol:.05,ol:1,tc:1},cap:{eta:.42,rate:-32,be:.7,sum:.8,kol:.10,ol:.55,sp:1,op:1,tc:1}});
+Object.assign(DEJE,{
+ kamen:[
+  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6)]},
+  {d:12,k:[['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6),['pr',1,3.6,9.4]]},
+  {d:17,k:[['lab',0,0,1.6],...CESTA]},
+  {d:13,k:[...zaber(DET,0,0,0,2),['lab',1,.2,2.4],['pr',1,0,.1],['ol',0,0,.1],['zos',1,2.4,5.4],['ra',1,5.6,7.2],['tl',1,7.6,11],['ra',0,11,12.4]]},
+  {d:9,k:[['vs',1,.4,1.8],['vy',1,1.8,7,'rovno'],['vs',0,7.2,8.4]]},
+  {d:11,k:[['nk',.45,.4,2.8],['ra',1,2.8,4.4],['nk',1,4.6,8.6],['ra',0,9,10.4]]},
+  {d:17,k:[['kh',-.875,0,.1],['zos',0,0,3],['mv',1,3.2,4.2],['hyb',1,3,3.6],['kh',1.7,6.4,7.8],['kh',0,11,12.4]]},
+  {d:9,k:[['mv',0,0,.8],['hyb',0,0,.8],['iv',1,.6,2.2],['ol',.8,2.6,5],['iv',0,5.2,6.6]]},
+  {d:16,k:SPOLU(3.4,['lab',0,0,1.8],...zaber(STOL,0,0,0,2),['mk',0,1.4,4],['eta',1,0,.1],['rate',6,0,.1],['be',.3,0,.1],['sum',0,0,.1],['kol',0,0,.1])}],
+ cap:[
+  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6)]},
+  {d:11,k:[['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6)]},
+  {d:20,k:[['lab',0,0,1.6],...CESTA,['str',1,15,17.4],['tr',1,16.6,19.2]]},
+  {d:10,k:[...zaber(DET,0,0,0,2),['lab',1,.2,2.4],['ol',0,0,.1],['zos',1,0,.1],['tl',1,0,.1],['pz',1,0,.1],['tc',0,0,.1],['ob',1,3.4,4.6]]},
+  {d:14,k:[['ja',1,0,2],['ls',1,1.8,3],['br',1,3,3.8],['le',1,3.6,10.4],['br',0,10.4,11.2],['ls',0,11.2,12.4]]},
+  {d:19,k:[['ja',0,0,1.4],['op',1.6,.2,1],['le',0,.2,1],['ot2',1,1.4,2],['ri',1,1.8,4.6],['ob',0,2,3],['ri',2,5,8.4],['ri',3,8.6,10],['ot2',0,9.6,10],['ri',4,10.4,13],['ri',5,14,17],['ob',1,17,18]]},
+  {d:20,k:[['ob',0,0,.6],['tl',0,.9,1],['pz',0,0,2.2],['op',0,1,1.1],['ri',0,2.4,2.41],['ra',1,2.6,4],['tl',1,4.2,7],['vy',1,6.6,7.4],['nk',.45,7,8.8],['nk',1,9.2,12.4],['ra',0,12.6,13.8],['zos',0,13.6,16.2],['tc',1,16,17],['mv',1,16.4,17.4],['hyb',1,16,17]]},
+  {d:15,k:[['mv',0,0,.6],['lab',0,0,1.8],...zaber(STOL,0,0,0,2),['tr',0,1.2,3.4],['str',0,2.6,4.8],['mk',0,4,6.2],...zaber(215,74,36,5,7.2),['vl',5,7.2,14.6,'dobeh']]},
+  {d:15,k:SPOLU(1.6,...zaber(STOL,0,0,0,1.6),['ol',.8,0,.1],['sp',0,0,.1],['eta',1,0,.1],['rate',6,0,.1],['be',.3,0,.1],['sum',0,0,.1],['kol',0,0,.1])}]});
 export function hodnoty(dej,T){const H={...ZAKLAD,...(dej&&ZACIATOK[dej])};if(!dej)return H;let s=0;
- for(const{d,k}of DEJE[dej]){if(T<s)break;const t=T-s;for(const[n,na,a,b,p]of k)if(t>a)H[n]+=(na-H[n])*(p==='dozn'?1-Math.exp(-4.2*(t-a)/(b-a))*(t<b?1:0):p==='rovno'?rovno(a,b,t):us(a,b,t));s+=d;}
+ for(const{d,k}of DEJE[dej]){if(T<s)break;const t=T-s;for(const[n,na,a,b,p]of k)if(t>a)H[n]+=(na-H[n])*(p==='dozn'?1-Math.exp(-4.2*(t-a)/(b-a))*(t<b?1:0):p==='rovno'?rovno(a,b,t):p==='dobeh'?1-(1-Math.min(1,(t-a)/(b-a)))**2:us(a,b,t));s+=d;}
  return H;}
