@@ -6,6 +6,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locale";
 import { Localized } from "@/components/Localized";
+import { ServiceWatch3D } from "@/components/ServiceWatch3D";
 
 // Dočasná ilustračná fotka (nie vlastná dielňa): Wikimedia Commons, CC0,
 // https://commons.wikimedia.org/wiki/File:Roscheiderhof-lg1-uhrmacher-2a.jpg
@@ -46,6 +47,10 @@ function ServicePageContent({ locale }: { locale: Locale }) {
           <p className="text-15 sm:text-18 mt-3">{dict.lead}</p>
         </div>
       </section>
+
+      <ServiceWatch3D texts={dict.repairs} decimal={locale === "en" ? "." : ","} />
+
+      <SectionDivider />
 
       <section className="max-w-[720px] mx-auto px-4 sm:px-6 py-12 lg:py-16 text-15 leading-relaxed">
         <h2 className="font-serif text-24 mb-4">{dict.processTitle}</h2>
