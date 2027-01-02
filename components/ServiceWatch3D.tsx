@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { serviceContactLinks } from "@/lib/constants";
 
-type Repair = "cistenie" | "pruzina" | "vlasok" | "beat" | "kamen" | "cap" | "magnet" | "rotor";
+type Repair = "cistenie" | "pruzina" | "vlasok" | "beat" | "kamen" | "cap" | "magnet" | "rotor" | "kotva";
 type Reading = {
   amp: number;
   signal: boolean;
@@ -66,9 +66,9 @@ type Texts = {
 };
 
 // Predpripravený balík (three.js + strojček), zdroj a zostavenie: scripts/hero3d. Poradie krokov určuje poruchy.js.
-const VIEWER_URL = "/hero/3d/servis.v7.js";
+const VIEWER_URL = "/hero/3d/servis.v8.js";
 const POSTER_URL = "/service/caliber.v1.webp";
-const REPAIRS: Repair[] = ["cistenie", "pruzina", "kamen", "cap", "rotor", "vlasok", "magnet", "beat"];
+const REPAIRS: Repair[] = ["cistenie", "pruzina", "kamen", "cap", "rotor", "vlasok", "magnet", "beat", "kotva"];
 const FULL_RESERVE = 39;
 const HEALTHY: Reading = { amp: 300, signal: true, rate: 6, be: 0.3, res: FULL_RESERVE, sum: 0 };
 const TICK_COLOR = "#d9a441";
@@ -320,7 +320,7 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
     <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:py-16">
       <h2 className="font-serif text-24">{texts.title}</h2>
       <p className="mt-2 max-w-[640px] text-15 text-ink-muted">{texts.intro}</p>
-      <div role="group" aria-label={texts.choose} className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div role="group" aria-label={texts.choose} className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {REPAIRS.map((key) => (
           <button
             key={key}
@@ -329,7 +329,7 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
             onClick={() => choose(key)}
             data-umami-event="service-3d"
             data-umami-event-repair={key}
-            className={`flex cursor-pointer flex-col border p-3 text-left transition-colors sm:p-4 ${repair === key ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+            className={`flex cursor-pointer flex-col border p-3 max-sm:last:col-span-2 text-left transition-colors sm:p-4 ${repair === key ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
           >
             <span className="block text-15">{texts.items[key].name}</span>
             <span className={`mt-1 block text-13 ${repair === key ? "opacity-70" : "text-ink-muted"}`}>

@@ -20,8 +20,11 @@ const ZAKLAD={poi:0,rot:0,nm:0,koh:0,km:0,mk:0,str:0,tr:0,st:0,kr:0,rat:0,cw:0,b
  // ulozenie.js: ulo rez, vol vôľa rotora, kyv pohyb hodiniek, vo2 skúška vôle, pal tyčinka, uo vydretie osi, uX os samostatne, uA os vytiahnutá, uP poistka preč, uL leštenie,
  // uK podložka, uR razník, uT staré puzdro von, uN nové dnu, uV/uW výstružník, uI/uG tuk, uH kolísanie, uM značka vôle
  ulo:0,vol:0,kyv:0,vo2:0,pal:0,uo:0,uX:0,uA:0,uP:0,uL:0,uK:0,uR:0,uT:0,uN:0,uV:0,uW:0,uI:0,uG:0,uH:0,uM:0,
- // kde to je: mr krúžok okolo osi rotora, ml krúžok okolo ložiska tretieho kolesa, mu preblikávanie toho istého dielu v reze
- mr:0,ml:0,mu:0,zlom:0,p1:0,p2:0,w:1,prek:0};
+ // vidlica.js: esc zväčšený krok, ez priblíženie k hrotu, er vidno aj zotrvačku a krokové koleso, ef fáza kmitu, ea rozkmit po preskočení, en zatlačenie na kotvu, ep preskočenie, eh zasunutý hrot,
+ // eo kotva otočená spodkom nahor, et tlačidlo na hrot, ed bod dotyku, eg značka vôle, es kam má hrot siahať, nar náraz
+ esc:0,ez:0,er:1,ef:.25,ea:1,en:0,ep:0,eh:0,et:0,ed:0,eg:0,es:0,eo:0,nar:0,
+ // kde to je: mo krúžok okolo vidlice kotvy, mr krúžok okolo osi rotora, ml krúžok okolo ložiska tretieho kolesa, mu preblikávanie toho istého dielu v reze
+ mr:0,ml:0,mo:0,mu:0,zlom:0,p1:0,p2:0,w:1,prek:0};
 // zmeny: [veličina, cieľ, od, do (sekundy od začiatku kroku), priebeh]; rad: diely po sebe s odstupom
 const rad=(d,na,od,krok,dl)=>d.map((n,i)=>[n,na,od+i*krok,od+i*krok+dl]),zaber=(s,cx,cy,a,b)=>[['s',s,a,b],['cx',cx,a,b],['cy',cy,a,b]],STOL=1420;
 const DOLE=['rat','cw','bb','cen','bar'],KOLESA=['mk','str','tr','st','kr'],SPAT=['bar','cen','bb','cw','rat','kr','st','tr','str','mk'];
@@ -114,9 +117,21 @@ Object.assign(DEJE,{
   {d:13,k:[['uV',1,.2,1.8],['uW',1,1.8,7,'rovno'],['uV',0,7.4,8.8],['uK',0,8.4,9.8],['uA',0,8.8,11.4]]},
   {d:16,k:[['uA',1,0,1.8],['uI',1,1.4,3],['uG',1,3.2,5.6],['uI',0,5.8,7.2],['uA',0,7,9.4],['uP',0,9.6,11.4],['uH',1,11.6,12.4],['uM',1,12,13]]},
   {d:17,k:[['uM',0,0,.5],['uH',0,0,.5],['vol',0,0,.1],['ulo',0,0,1.8],...zaber(STOL,0,0,0,2),['nm',0,1.4,4],['rot',0,3.4,5.8],['poi',0,5,7.4],...zaber(700,0,0,5,8),['kyv',1,7.8,9.4],['h',39,8.4,15,'rovno'],['kyv',0,15,16.8]]}]});
+const TLAK=(...t)=>t.flatMap(a=>[['en',1,a,a+.7],['en',0,a+1.1,a+1.9]]);   // zatlačenie na kotvu, po pustení ju krokové koleso pritiahne späť na doraz
+Object.assign(ZACIATOK,{kotva:{h:34,drz:1}});
+Object.assign(DEJE,{
+ kotva:[
+  {d:11,k:[['nar',1,2.6,2.61],['nar',0,2.61,4.6,'dozn'],['dob',0,2.61,4.4,'dozn'],...zaber(300,-112,10,4.6,7),['mo',1,6.4,7.8]]},
+  {d:15,k:[['mo',0,0,1],['esc',1,0,2.4],...zaber(DET,0,0,.2,2.6),['ef',2.25,2.4,14.4,'rovno']]},
+  {d:13,k:[['ef',2.25,0,.1],['ez',1,.2,2.2],['ed',1,2,2.4],...TLAK(2.6,5.4),['ed',0,7.6,8.2],['eg',1,8.4,9.4]]},
+  {d:17,k:[['eg',0,0,.6],['eh',1,1,2.8],['mu',1,1,1.6],['mu',0,4.2,4.8],['ez',.3,4,5.8],['nar',1,6.4,6.41],['nar',0,6.41,8.2,'dozn'],['ep',1,6.42,6.8],['ed',1,7,7.4],['ef',5,7.4,13.4,'rovno'],['ea',0,10,14.4]]},
+  {d:15,k:[['ed',0,0,.6],['esc',0,0,1.6],...CESTA.slice(0,-1)]},
+  {d:14,k:[['ef',2.25,0,.1],['ep',0,0,.1],['ea',1,0,.1],['er',0,0,.1],['eo',1,0,.1],['ez',.85,0,.1],...zaber(DET,0,0,0,2),['esc',1,.2,2.4],['es',1,2.6,3.6],['et',1,3.8,5.6],['eh',0,6,9],['et',0,9.8,11.6],['es',0,12,13]]},
+  {d:16,k:[['eo',0,0,1.3],['er',1,1,2],['ez',1,.2,1.8],['ed',1,1.8,2.2],...TLAK(2.2),['ed',0,4.2,4.6],['eg',1,4.6,5.2],['eg',0,6.6,7.2],['ef',2.75,7,10,'rovno'],['ed',1,10,10.4],...TLAK(10.4),['ed',0,12.4,12.8],['eg',1,12.8,13.6]]},
+  {d:16,k:SPOLU(2.6,['eg',0,0,.5],['esc',0,0,1.8],...zaber(STOL,0,0,0,2),['dob',1,0,.1],['drz',0,9,10])}]});
 // Rozoberanie beží rýchlejšie než zvyšok: krok → do ktorej sekundy pôvodného času sa zrýchli, čo príde potom, sa len posunie skôr.
 // Uvoľňovanie pružiny (vin) sa o to isté skráti, nie zrýchli, aby oko nevidelo opačný smer ozubených kolies. Krok trvá aspoň 5,5 s, aby sa dal prečítať text.
-const RYCHLO=1.7,CELY=99,ROZOBER={cistenie:{1:CELY,2:CELY,3:CELY,4:CELY,5:CELY},pruzina:{3:CELY},vlasok:{1:6.6},beat:{1:6.6},kamen:{0:4.8,2:CELY},cap:{0:4.8,2:CELY},magnet:{2:6.6},rotor:{3:CELY}};
+const RYCHLO=1.7,CELY=99,ROZOBER={cistenie:{1:CELY,2:CELY,3:CELY,4:CELY,5:CELY},pruzina:{3:CELY},vlasok:{1:6.6},beat:{1:6.6},kamen:{0:4.8,2:CELY},cap:{0:4.8,2:CELY},magnet:{2:6.6},rotor:{3:CELY},kotva:{4:CELY}};
 for(const[dej,kroky]of Object.entries(ROZOBER))for(const[i,po]of Object.entries(kroky)){const{d,k}=DEJE[dej][i],m=t=>t<po?t/RYCHLO:t-po+po/RYCHLO;
  DEJE[dej][i]={d:Math.max(5.5,m(d)),k:k.map(([n,na,a,b,...p])=>[n,n==='vin'?na/RYCHLO:na,m(a),m(b),...p])};}
 export function hodnoty(dej,T){const H={...ZAKLAD,...(dej&&ZACIATOK[dej])};if(!dej)return H;let s=0;

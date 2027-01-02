@@ -238,7 +238,7 @@ const sk = {
     ],
     repairs: {
       title: "Čo sa v hodinkách kazí",
-      intro: "Osem častých porúch na automatickom strojčeku Longines 19ASD. Vyberte si jednu a pozrite sa, ako sa prejaví a čo obnáša jej oprava.",
+      intro: "Deväť častých porúch na automatickom strojčeku Longines 19ASD. Vyberte si jednu a pozrite sa, ako sa prejaví a čo obnáša jej oprava.",
       choose: "Vyberte poruchu",
       alt: "3D model strojčeka Longines 19ASD",
       hint: "Strojček môžete pootočiť ťahaním.",
@@ -315,6 +315,20 @@ const sk = {
             { title: "Kde je chyba", text: "Pokojná zotrvačka má mať impulzný kameň presne na osi kotvy. Tu je vedľa nej a ružový výsek ukazuje, o koľko." },
             { title: "Pootočenie objímky", text: "Hodinár nástrojom pootočí objímku, v ktorej je uchytený vlások. Kameň sa tým posúva k osi. Po malej korekcii čiary splynú." },
             { title: "Tik a tak v rovnováhe", text: "Oba rady bodov sa spojili do jedného. Rozdiel medzi tikom a takom je 0,1 ms." },
+          ],
+        },
+        kotva: {
+          name: "Preskočená kotva (overbanking)",
+          sign: "Po náraze stoja, hoci sú natiahnuté",
+          steps: [
+            { title: "Zastavia sa po náraze", text: "Hodinky išli a po údere stoja. Pružina má silu, no kotva je na nesprávnej strane a zotrvačka sa o ňu zasekla. Ružový krúžok ukazuje, kde pod zotrvačkou sa to stalo." },
+            { title: "Ako to má fungovať", text: "Impulzný kameň pri každom kmite vojde do vidlice a prehodí kotvu na druhú stranu. Tam kotva počká, kým sa kameň vráti. Pohyb je tu spomalený a tanier s kameňom je priehľadný." },
+            { title: "Čo kotvu stráži", text: "Steny lôžka v doske určujú, ako ďaleko sa kotva vychýli. Aby pri otrase neprešla na druhú stranu, má pod vidlicou poistný hrot. Ten sa oprie o malý kotúčik zotrvačky a prepustí ho len výrez, keď je kameň vo vidlici." },
+            { title: "Kotva preskočí", text: "Hrot je uvoľnený a zasunutý, takže na kotúčik nedosiahne. Náraz prehodí kotvu, keď je kameň preč. Ten sa potom nevráti do vidlice, ale narazí na ňu zvonku a zotrvačka zastane." },
+            { title: "Cesta ku kotve", text: "Prehodiť kotvu späť by hodinky rozbehlo, ale len do ďalšieho nárazu. Preto sa povolí pružina, vyberie sa rotor, náťah, zotrvačka a nakoniec kotva." },
+            { title: "Oprava hrotu", text: "Kotva leží spodkom nahor. Uvoľnený hrot sa posunie dopredu po zlatú čiaru a upevní sa. Ohnutý sa vyrovná, pri opotrebovanom sa mení hrot alebo celá kotva. Kontroluje sa aj kotúčik, vidlica a vôľa čapov." },
+            { title: "Skúška vôle", text: "Kotva sa na oboch stranách zľahka zatlačí. Hrot sa má dotknúť kotúčika, zabrániť preskočeniu a po pustení sa vrátiť. Medzera má byť malá a na oboch stranách rovnaká." },
+            { title: "Zloženie a kontrola", text: "Strojček sa zloží a natiahne. Zotrvačka znova kmitá na obe strany a kotva ostane na mieste aj pri otrase." },
           ],
         },
         kamen: {
@@ -675,7 +689,7 @@ const en: Dictionary = {
     ],
     repairs: {
       title: "What goes wrong inside a watch",
-      intro: "Eight common faults, shown on the automatic Longines calibre 19ASD. Pick one to see how it shows itself and what the repair involves.",
+      intro: "Nine common faults, shown on the automatic Longines calibre 19ASD. Pick one to see how it shows itself and what the repair involves.",
       choose: "Choose a fault",
       alt: "3D model of the Longines calibre 19ASD",
       hint: "Drag the movement to turn it.",
@@ -752,6 +766,20 @@ const en: Dictionary = {
             { title: "Where the error is", text: "With the balance at rest, the impulse jewel should sit exactly on the pallet fork axis. Here it is off to one side, and the pink sector shows by how much." },
             { title: "Turning the collet", text: "The watchmaker uses a tool to turn the collet that holds the hairspring. This moves the jewel towards the axis. After a small correction the lines meet." },
             { title: "Tick and tock in balance", text: "The two rows of dots have merged into one. The difference between tick and tock is 0.1 ms." },
+          ],
+        },
+        kotva: {
+          name: "Overbanked pallet fork",
+          sign: "Stopped after a knock, though wound",
+          steps: [
+            { title: "It stops after a knock", text: "The watch was running and a knock stopped it. The mainspring still has power, but the pallet fork is on the wrong side and the balance is caught against it. The pink ring shows where this happened under the balance." },
+            { title: "How it should work", text: "On every swing the impulse jewel enters the fork and carries it to the other side. The fork waits there until the jewel returns. The motion is slowed down here, and the disc holding the jewel is transparent." },
+            { title: "What guards the fork", text: "The walls of the recess in the plate set how far the fork can swing. To stop it from crossing over when the watch is shaken, there is a guard pin under the fork. It meets the small safety roller, and only the notch in the roller lets it pass, when the jewel is in the fork." },
+            { title: "The fork jumps across", text: "The guard pin is loose and has slipped back, so it no longer reaches the roller. A knock throws the fork across while the jewel is away. The jewel then hits the fork from outside instead of entering it, and the balance stops." },
+            { title: "Getting to the fork", text: "Pushing the fork back would start the watch, but only until the next knock. So the mainspring is let down, and the rotor, the winding bridge, the balance and finally the fork come out." },
+            { title: "Repairing the guard pin", text: "The fork lies upside down. A loose pin is moved forward to the gold line and secured. A bent one is straightened, and a worn one means a new pin or a new fork. The roller, the fork and the play of the pivots are checked too." },
+            { title: "Checking the clearance", text: "The fork is pressed lightly on both sides. The pin should touch the roller, stop the fork from crossing and return when released. The gap should be small and equal on both sides." },
+            { title: "Assembly and check", text: "The movement is assembled and wound. The balance swings to both sides again, and the fork stays in place even when the watch is shaken." },
           ],
         },
         kamen: {
@@ -1110,7 +1138,7 @@ const cs: Dictionary = {
     ],
     repairs: {
       title: "Co se v hodinkách kazí",
-      intro: "Osm častých závad na automatickém strojku Longines 19ASD. Vyberte si jednu a podívejte se, jak se projeví a co obnáší její oprava.",
+      intro: "Devět častých závad na automatickém strojku Longines 19ASD. Vyberte si jednu a podívejte se, jak se projeví a co obnáší její oprava.",
       choose: "Vyberte závadu",
       alt: "3D model strojku Longines 19ASD",
       hint: "Strojek můžete pootočit tažením.",
@@ -1187,6 +1215,20 @@ const cs: Dictionary = {
             { title: "Kde je chyba", text: "Klidná setrvačka má mít impulzní kámen přesně na ose kotvy. Tady je vedle ní a růžová výseč ukazuje, o kolik." },
             { title: "Pootočení objímky", text: "Hodinář nástrojem pootočí objímku, ve které je uchycený vlásek. Kámen se tím posouvá k ose. Po malé korekci čáry splynou." },
             { title: "Tik a tak v rovnováze", text: "Obě řady bodů se spojily do jedné. Rozdíl mezi tikem a takem je 0,1 ms." },
+          ],
+        },
+        kotva: {
+          name: "Přeskočená kotva (overbanking)",
+          sign: "Po nárazu stojí, i když jsou natažené",
+          steps: [
+            { title: "Zastaví se po nárazu", text: "Hodinky šly a po úderu stojí. Pero má sílu, ale kotva je na nesprávné straně a setrvačka se o ni zasekla. Růžový kroužek ukazuje, kde pod setrvačkou se to stalo." },
+            { title: "Jak to má fungovat", text: "Impulzní kámen při každém kmitu vejde do vidlice a přehodí kotvu na druhou stranu. Tam kotva počká, než se kámen vrátí. Pohyb je tu zpomalený a talířek s kamenem je průhledný." },
+            { title: "Co kotvu hlídá", text: "Stěny lůžka v desce určují, jak daleko se kotva vychýlí. Aby při otřesu nepřešla na druhou stranu, má pod vidlicí pojistný hrot. Ten se opře o malý kotouček setrvačky a propustí ho jen výřez, když je kámen ve vidlici." },
+            { title: "Kotva přeskočí", text: "Hrot je uvolněný a zasunutý, takže na kotouček nedosáhne. Náraz přehodí kotvu, když je kámen pryč. Ten se pak nevrátí do vidlice, ale narazí na ni zvenku a setrvačka se zastaví." },
+            { title: "Cesta ke kotvě", text: "Přehodit kotvu zpět by hodinky rozběhlo, ale jen do dalšího nárazu. Proto se povolí pero, vyjme se rotor, nátah, setrvačka a nakonec kotva." },
+            { title: "Oprava hrotu", text: "Kotva leží spodkem nahoru. Uvolněný hrot se posune dopředu po zlatou čáru a upevní se. Ohnutý se vyrovná, u opotřebovaného se mění hrot nebo celá kotva. Kontroluje se i kotouček, vidlice a vůle čepů." },
+            { title: "Zkouška vůle", text: "Kotva se na obou stranách lehce zatlačí. Hrot se má dotknout kotoučku, zabránit přeskočení a po puštění se vrátit. Mezera má být malá a na obou stranách stejná." },
+            { title: "Složení a kontrola", text: "Strojek se složí a natáhne. Setrvačka znovu kmitá na obě strany a kotva zůstane na místě i při otřesu." },
           ],
         },
         kamen: {

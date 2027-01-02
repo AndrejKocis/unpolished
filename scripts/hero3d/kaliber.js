@@ -151,24 +151,30 @@ export async function kaliber({THREE,r,M,boxuv,svetlo,mensie=false,pokoj=false,s
  // spodný tlmič zotrvačky v doske, vidno ho, keď je zotrvačka vybratá
  rot(P,[[20,-7.9],[19,-7],[15,-7],[14,-8]],'satin',BX,BY,0,56);rot(P,[[14,-7.9],[13,-7.2],[11,-7.4],[10.4,-8]],'zlato',BX,BY,0,48);rot(P,[[10.4,-7.9],[6,-7.5],[2.4,-7.9],[2,-8]],'rubin',BX,BY,0,40);
  // mostík kotvy pod zotrvačkou
- doska(KM,[[-99,-102],[-50,-92],[-42,-108],[-60,-140],[-50,-176],[-64,-186],[-84,-166],[-86,-138],[-100,-132]],-3.5,1,'nikel',{r:9,b:.8,diery:[jama(-87,-119,10.5)]});kamen(KM,-87,-119,11,1,'zlato',2);skr2(KM,'km',-54,-106,7.5,2);skr2(KM,'km',-70,-150,8.5,2,1);cap(KM,-61,-172,5.5,3);
+ // kotva 19AS je priama: krokové koleso, čap kotvy a zotrvačka ležia na jednej spojnici (fotky dielov a základne 19AS/19ASD). vid: bod na spojnici v sústave kotvy, a smerom k zotrvačke
+ const FX=-80.25,FY=-93.98,VX=BX-FX,VY=BY-FY,vid=(a,l,...r)=>{const d=Math.hypot(VX,VY),c=VX/d,s=VY/d;return[a*c-l*s,a*s+l*c,...r];},fk=(a,l,...r)=>{const[x,y]=vid(a,l);return[FX+x,FY+y,...r];},oba=b=>[...b.map(([a,l,...r])=>[a,l,...r]),...b.slice().reverse().map(([a,l,...r])=>[a,-l,...r])];
+ // mostík kotvy má dve ramená, páka kotvy vychádza medzi nimi
+ doska(KM,oba([[-10.5,5,7],[-3,11.5,7],[9,17,6],[24,36,8],[42,49,8],[57,44,8],[53,31,8],[38,20,8],[22,11,6],[14,4,3]]).map(p=>fk(...p)),-3.5,1,'nikel',{r:6,b:.8,diery:[[kruh(10.5,0,354,FX,FY),0]]});kamen(KM,FX,FY,11,1,'zlato',2);for(const e of[1,-1]){skr2(KM,'km',...fk(30,26.5*e),7.5,2);cap(KM,...fk(48,40*e),4.6,3);}
  await snimok();const zaklad=rozklad?new THREE.Group():grp;P.hotovo(zaklad);if(rozklad)grp.add(zaklad);await snimok();
  const mosty=rozklad&&Object.fromEntries([['mk',MK],['nm',NM],['km',KM]].map(([n,k])=>{const g=k.hotovo(new THREE.Group());grp.add(g);for(const v of VS)if(v.vr===n)g.add(v.g);return[n,g];}));
  // ---------- pohyblivé diely
  const kol=(x,y,...a)=>{const k=kopa();koleso(k,...a);return otoc(k,x,y);};
  await snimok();
  const TH=Math.atan2(45-117,97+7),   // spojnica strieborného a medeného kolesa: prvé má na nej zub, druhé medzeru
-  stred=kol(0,0,'mosadz',66,80,5,2.5,5.5,5),tretie=kol(-68,37,'mosadz',62,75,5,14,17,5),stvrte=rozklad?kol(-125,0,'mosadz',61.5,70,5,7,9.5,5):kol(-125,0,'mosadz',44,64,4,2,5,5),krokove=kol(-137,-67,'ocel',34,15,8,-6.4,-4.8,4),
+  stred=kol(0,0,'mosadz',66,80,5,2.5,5.5,5),tretie=kol(-68,37,'mosadz',62,75,5,14,17,5),stvrte=rozklad?kol(-125,0,'mosadz',61.5,70,5,7,9.5,5):kol(-125,0,'mosadz',44,64,4,2,5,5),krokove=(()=>{const k=kopa(),R=54.4,b=[],d=[];for(let i=0;i<15;i++)for(const[a,r]of[[6,.77],[2.3,.93],[0,1],[4.4,1.037],[6.6,.95],[13.5,.78]])b.push([R*r*Math.cos((i*24+a)*PI/180),R*r*Math.sin((i*24+a)*PI/180)]);
+   for(let i=0;i<4;i++)d.push([[...kruh(R*.68,i*90+8,i*90+82),...kruh(R*.2,i*90+66,i*90+24)],0]);doska(k,b,-6.4,-4.8,'ocel',{r:0,b:.2,boky:'ocel',diery:d});return otoc(k,-137,-67);})(),
   strieb=(()=>{const k=kopa();koleso(k,'satin',59,28,7.5,8,12.5,0);rot(k,[[41,12.6],[40,12.6]],'tmavy',0,0);for(const s of[-1,1])skrutka(k,s*21,2*s,10.5,13,.5+s*.6);rot(k,[[6,12],[6,40.6],[5,41.6],[.01,41.8]],'ocel',0,0,0,24);return otoc(k,-7,117);})(),
   medene=(()=>{const k=kopa();koleso(k,'med',75,36,7.5,8,12.5,0);skrutka(k,0,0,21,17,1.9);return otoc(k,97,45);})(),jemne=kol(91,141,'med',51.5,96,2.6,20,25,0);
- // kotva s dvoma rubínovými paletami a vidlicou, do ktorej vchádza impulzný kameň zotrvačky. Smer vidlice je spojnica čapov kotvy a zotrvačky.
+ // kotva s dvoma rubínovými paletami, vidlicou a poistným hrotom pod ňou, do ktorej vchádza impulzný kameň zotrvačky. Smer vidlice je spojnica čapov kotvy a zotrvačky.
  // KR: vzdialenosť kameňa od osi, LIFT: polovica uhla zdvihu (50° pre 19AS), PSI: smer od zotrvačky ku kotve
- const KR=15.2,LIFT=25*PI/180,VX=BX+87,VY=BY+119,PSI=Math.atan2(-VY,-VX),vid=(a,l,...r)=>{const d=Math.hypot(VX,VY),c=VX/d,s=VY/d;return[a*c-l*s,a*s+l*c,...r];},
-  urobKotvu=()=>{const k=kopa();doska(k,[[-22,42],[-13,43],[-2,20],[8,7],vid(22,2.5),vid(47,2.6),vid(52.5,5.4),vid(57.5,7.6,1),vid(61.2,6.9,.5),vid(57.9,2.35,.2),vid(54,2.35,.5),vid(54,-2.35,.5),vid(57.9,-2.35,.2),vid(61.2,-6.9,.5),vid(57.5,-7.6,1),vid(52.5,-5.4),vid(47,-2.6),vid(22,-2.5),[8,-10],[-10,-7],[-40,11],[-44,18],[-18,10],[-10,18]],-6.6,-4.6,'ocel',{r:2,b:.3,boky:'ocel'});
-   for(const[x,y,a]of[[-18,45,2],[-44,16,.2]])k.pridaj(new THREE.BoxGeometry(9,4,2.4),'rubin',x,y,-5.6,a);rot(k,[[.01,-8.4],[2,-8.4],[2.6,-7.8],[2.6,-3.4],[2,-2.8],[.01,-2.8]],'ocel',0,0,0,24);return k.hotovo(new THREE.Group());},
+ const KR=15.2,LIFT=25*PI/180,PSI=Math.atan2(-VY,-VX),
+  urobKotvu=()=>{const k=kopa();doska(k,oba([[-5.5,2,2],[-4,10],[-5.5,20],[-5.2,28.2,.5],[-9.4,35.6,.5],[-1.6,40.4,.8],[3,32.6,1],[2,21],[4,11],[9,4],[16,2.3],[46.5,2.1],[51.5,5.3],[56.3,5.4],[59.8,8.3,.5],[61.2,6.9,.3],[57.9,2.35,.5],[53.5,2.35,.4]]).map(p=>vid(...p)),-6.6,-4.6,'ocel',{r:2.5,b:.3,boky:'ocel'});
+   for(const e of[1,-1]){const[x,y]=vid(-15.7+8.2*.866,e*(27.2+4.1));k.pridaj(new THREE.BoxGeometry(16.4,4.6,2.6),'rubin',x,y,-5.6,Math.atan2(VY,VX)+e*PI/6);}
+   {const[x,y]=vid(57.5,0);k.pridaj(new THREE.BoxGeometry(14,1.7,1),'ocel',x,y,-7.1,Math.atan2(VY,VX));}
+   rot(k,[[.01,-8.4],[2,-8.4],[2.6,-7.8],[2.6,-3.4],[2,-2.8],[.01,-2.8]],'ocel',0,0,0,24);return k.hotovo(new THREE.Group());},
   // natočenie kotvy pri uhle kameňa u od spojnice: počas zdvihu ju kameň vedie, mimo neho stojí opretá
   vidlica=u=>{const a=PSI+Math.max(-LIFT,Math.min(LIFT,u));return Math.atan2(VY+KR*Math.sin(a),VX+KR*Math.cos(a))-Math.atan2(VY,VX);},
-  kotva=urobKotvu();kotva.position.set(-87,-119,0);grp.add(kotva);
+  kotva=urobKotvu();kotva.position.set(FX,FY,0);grp.add(kotva);
  // kyvná páka samonaťahu: otáča sa okolo hriadeľa strieborného kolesa, vačka rotora tlačí na oceľovú kladku a pružina ju vracia
  await snimok();
  const PX=-7,PY=117,paka=(()=>{const k=kopa();
