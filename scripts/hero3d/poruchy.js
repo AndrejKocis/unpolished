@@ -14,7 +14,12 @@ const ZAKLAD={poi:0,rot:0,nm:0,koh:0,km:0,mk:0,str:0,tr:0,st:0,kr:0,rat:0,cw:0,b
  bdet:0,ot:0,vk:0,nat:0,kor:0,pre:0,uv:0,kop:0,trh:0,nap:0,pra:0,jas:0,kol:0,vl:0,
  // rez ložiskom (lozisko.js): zos obrátený mostík na podložke, tl starý kameň von, vs/vy výstružník, nk nový kameň, kh jeho hĺbka, ra razník, hyb pohyb vo vôli, mv značka vôle,
  // pr olej v trhline, sp špina, op vydretie čapu, pz čap zblízka, ob pôvodný obrys, ja čapovačka, ls/br/le leštenie, ri nový čap, iv olejnička
- lab:0,zos:0,tl:0,vs:0,vy:0,nk:0,kh:0,ra:0,hyb:0,mv:0,tc:0,ol:0,pr:0,sp:0,op:0,pz:0,ob:0,ja:0,ls:0,br:0,le:0,ri:0,ot2:0,iv:0,zlom:0,p1:0,p2:0,w:1,prek:0};
+ lab:0,zos:0,tl:0,vs:0,vy:0,nk:0,kh:0,ra:0,hyb:0,mv:0,tc:0,ol:0,pr:0,sp:0,op:0,pz:0,ob:0,ja:0,ls:0,br:0,le:0,ri:0,ot2:0,iv:0,
+ // magnet.js: mg magnet, mag zmagnetovanie, lip zlepené závity, kp/ku kompas a jeho cesta, dmg cievka, ac striedavé pole, zd zdvih strojčeka, dom/do2 strelky, zn2 krúžky okolo zlepených závitov
+ mg:0,mag:0,lip:0,kp:0,ku:0,dmg:0,ac:0,zd:0,dom:0,do2:0,zn2:0,
+ // ulozenie.js: ulo rez, vol vôľa rotora, kyv pohyb hodiniek, vo2 skúška vôle, pal tyčinka, uo vydretie osi, uX os samostatne, uA os vytiahnutá, uP poistka preč, uL leštenie,
+ // uK podložka, uR razník, uT staré puzdro von, uN nové dnu, uV/uW výstružník, uI/uG tuk, uH kolísanie, uM značka vôle
+ ulo:0,vol:0,kyv:0,vo2:0,pal:0,uo:0,uX:0,uA:0,uP:0,uL:0,uK:0,uR:0,uT:0,uN:0,uV:0,uW:0,uI:0,uG:0,uH:0,uM:0,zlom:0,p1:0,p2:0,w:1,prek:0};
 // zmeny: [veličina, cieľ, od, do (sekundy od začiatku kroku), priebeh]; rad: diely po sebe s odstupom
 const rad=(d,na,od,krok,dl)=>d.map((n,i)=>[n,na,od+i*krok,od+i*krok+dl]),zaber=(s,cx,cy,a,b)=>[['s',s,a,b],['cx',cx,a,b],['cy',cy,a,b]],STOL=1420;
 const DOLE=['rat','cw','bb','cen','bar'],KOLESA=['mk','str','tr','st','kr'],SPAT=['bar','cen','bb','cw','rat','kr','st','tr','str','mk'];
@@ -88,6 +93,25 @@ Object.assign(DEJE,{
   {d:20,k:[['ob',0,0,.6],['tl',0,.9,1],['pz',0,0,2.2],['op',0,1,1.1],['ri',0,2.4,2.41],['ra',1,2.6,4],['tl',1,4.2,7],['vy',1,6.6,7.4],['nk',.45,7,8.8],['nk',1,9.2,12.4],['ra',0,12.6,13.8],['zos',0,13.6,16.2],['tc',1,16,17],['mv',1,16.4,17.4],['hyb',1,16,17]]},
   {d:15,k:[['mv',0,0,.6],['lab',0,0,1.8],...zaber(STOL,0,0,0,2),['tr',0,1.2,3.4],['str',0,2.6,4.8],['mk',0,4,6.2],...zaber(215,74,36,5,7.2),['vl',5,7.2,14.6,'dobeh']]},
   {d:15,k:SPOLU(1.6,...zaber(STOL,0,0,0,1.6),['ol',.8,0,.1],['sp',0,0,.1],['eta',1,0,.1],['rate',6,0,.1],['be',.3,0,.1],['sum',0,0,.1],['kol',0,0,.1])}]});
+Object.assign(ZACIATOK,{rotor:{vol:1,uo:1,h:24}});
+Object.assign(DEJE,{
+ magnet:[
+  {d:12,k:[...zaber(1000,120,0,.2,2.4),['mg',1,1,4],['mag',1,3.4,5.4],['lip',1,3.8,6],['rate',480,3.8,6.4],['eta',.62,3.8,6.4],['sum',.5,3.8,6.4],['dom',1,4.2,5.4],['mg',0,7.6,10.4],['dom',0,10.6,11.8]]},
+  {d:13,k:[...zaber(1000,120,0,0,1),['kp',1,.2,3],['ku',1,4.4,9],['kp',0,10.6,12.8]]},
+  {d:20,k:[...VYBER,...zaber(270,0,103,9.4,11.6),['zn2',1,11.4,12.6],['zn2',0,15,15.8],['do2',1,15.6,17]]},
+  {d:22,k:[['do2',0,0,.6],...VRAT,['drz',0,7,8],['sk',-36,6,8.4],...zaber(1260,0,130,6,8.4),['dmg',1,6.4,9],['dom',1,8.6,9.8],['ac',1,10,11],['mag',0,11,11.2],['zd',1,12.4,18.4],['lip',0,11.4,15.4],['rate',6,11.4,16],['eta',1,11.4,16],['sum',0,11.4,16],['ac',0,18.8,19.4],['dom',0,20.6,21.8]]},
+  {d:14,k:[['dmg',0,0,2.2],['zd',0,1,3.6],['sk',0,1,3.6],...zaber(1000,120,0,1,3.6),['ku',0,0,.1],['kp',1,2.6,5],['ku',1,5.8,10],['kp',0,11.4,13.4]]},
+  {d:11,k:[['drz',1,0,1.6],...zaber(330,-125,15,.4,2.8),...zaber(700,0,0,7.4,9.6),['drz',0,8,9.6]]}],
+ rotor:[
+  {d:12,k:[['kyv',1,.4,2],['h',12,2,11,'rovno'],...zaber(560,0,-60,3,5),['kyv',0,8.4,10.4]]},
+  {d:11,k:[['sk',-44,0,2.4],...zaber(430,20,-215,0,2.4),['pal',1,1.6,3.2],['vo2',1,3.2,4],['vo2',0,8.2,9],['pal',0,9,10.6]]},
+  {d:13,k:[['sk',0,0,2],['ulo',1,.2,2.6],...zaber(DET,0,0,.2,2.6),['uH',1,3.4,4.4],['uM',1,5.6,6.6]]},
+  {d:11,k:[['uM',0,0,.6],['uH',0,0,.8],['ulo',0,.2,2],...zaber(STOL,0,0,.4,3),['poi',1,2.4,5],['rot',1,4.4,7],['nm',1,6.4,10]]},
+  {d:14,k:[['uP',1,0,.1],['uX',1,0,.1],...zaber(DET,0,0,0,2),['ulo',1,.2,2.4],['uL',1,2.8,4.4],['uo',0,4.4,10.6],['uL',0,11,12.6]]},
+  {d:15,k:[['uA',1,0,.1],['uX',0,0,1.6],['uK',1,.8,2.4],['uR',1,2.4,4],['uT',1,4.4,7.4],['uN',.45,7.6,9.4],['uN',1,9.8,12.6],['uR',0,13,14.4]]},
+  {d:13,k:[['uV',1,.2,1.8],['uW',1,1.8,7,'rovno'],['uV',0,7.4,8.8],['uK',0,8.4,9.8],['uA',0,8.8,11.4]]},
+  {d:16,k:[['uA',1,0,1.8],['uI',1,1.4,3],['uG',1,3.2,5.6],['uI',0,5.8,7.2],['uA',0,7,9.4],['uP',0,9.6,11.4],['uH',1,11.6,12.4],['uM',1,12,13]]},
+  {d:17,k:[['uM',0,0,.5],['uH',0,0,.5],['vol',0,0,.1],['ulo',0,0,1.8],...zaber(STOL,0,0,0,2),['nm',0,1.4,4],['rot',0,3.4,5.8],['poi',0,5,7.4],...zaber(700,0,0,5,8),['kyv',1,7.8,9.4],['h',39,8.4,15,'rovno'],['kyv',0,15,16.8]]}]});
 export function hodnoty(dej,T){const H={...ZAKLAD,...(dej&&ZACIATOK[dej])};if(!dej)return H;let s=0;
  for(const{d,k}of DEJE[dej]){if(T<s)break;const t=T-s;for(const[n,na,a,b,p]of k)if(t>a)H[n]+=(na-H[n])*(p==='dozn'?1-Math.exp(-4.2*(t-a)/(b-a))*(t<b?1:0):p==='rovno'?rovno(a,b,t):p==='dobeh'?1-(1-Math.min(1,(t-a)/(b-a)))**2:us(a,b,t));s+=d;}
  return H;}

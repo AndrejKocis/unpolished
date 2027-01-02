@@ -103,5 +103,5 @@ export function lozisko({THREE,K,mat,lampa,oblec}){
  // ---------- to isté poškodenie na kameni v strojčeku
  const vSt=(()=>{const g=G();g.position.set(-68,37,0);K.mosty.mk.add(g);const c=ploche(0x12020a),l=ploche(0xffb9cc,.7),q=14.4/RK,t=G(),d=G();g.add(t,d);for(const[u,a,b]of TRH){const h=lom(u,a+14,b,r=>22.7-1.9*(1-us(30,150,r)));const f=h.map(([x,y,z])=>[x*q,y,z*q]),pr=(b,w,m,dz)=>{const e=stuzka(b.map(([x,y,z])=>[x,0,z]),w,m,t,1);const P=e.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),j=i>>1;P.setXYZ(i,x,-z,b[j][1]+dz);}};pr(f,w=>.62*(1-.5*w),c,0);pr(f.map(([x,y,z])=>[x+.34,y,z+.16]),.2,l,.05);}
   const r=new THREE.Mesh(new THREE.RingGeometry(3,8.2,48),new THREE.MeshBasicMaterial({color:0x140a06,transparent:true,opacity:.72,toneMapped:false}));r.position.z=22.5;d.add(r);return{t,d};})();
- return{grp,nastav,poskodenie(H,dej){vSt.t.visible=dej==='kamen'&&H.nk<.5;vSt.d.visible=dej==='cap'&&H.nk<.5;}};
+ return{grp,nastav,kit:{M,m,sit,cele,pol,plast,hotovo,ploche},poskodenie(H,dej){vSt.t.visible=dej==='kamen'&&H.nk<.5;vSt.d.visible=dej==='cap'&&H.nk<.5;}};
 }
