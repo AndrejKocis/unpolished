@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { serviceContactLinks } from "@/lib/constants";
 
 type Repair = "cistenie" | "pruzina" | "vlasok" | "beat" | "kamen" | "cap" | "magnet" | "rotor";
 type Reading = {
@@ -43,6 +44,14 @@ type Texts = {
   play: string;
   again: string;
   step: string;
+  contact: {
+    title: string;
+    text: string;
+    whatsapp: string;
+    email: string;
+    message: string;
+    subject: string;
+  };
   readings: {
     title: string;
     example: string;
@@ -302,6 +311,8 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
 
   const steps = repair ? texts.items[repair].steps : [];
   const current = repair ? steps[step] : texts.healthy;
+  const contact =
+    repair && serviceContactLinks(texts.contact.message, texts.contact.subject, texts.items[repair].name);
   const control =
     "flex h-11 cursor-pointer items-center text-15 underline underline-offset-[3px] hover:opacity-70 disabled:cursor-default disabled:no-underline disabled:opacity-40";
 
@@ -408,6 +419,32 @@ export function ServiceWatch3D({ texts, decimal }: { texts: Texts; decimal: stri
             </div>
           )}
           <Readings texts={texts.readings} decimal={decimal} reading={reading} />
+          {contact && (
+            <div className="border-t border-line pt-4">
+              <h3 className="font-serif text-18">{texts.contact.title}</h3>
+              <p className="mt-1 text-15 text-ink-muted">{texts.contact.text}</p>
+              <div className="mt-1 flex flex-wrap gap-x-6">
+                <a
+                  href={contact.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="whatsapp-click"
+                  data-umami-event-watch={`service-${repair}`}
+                  className={control}
+                >
+                  {texts.contact.whatsapp}
+                </a>
+                <a
+                  href={contact.email}
+                  data-umami-event="email-click"
+                  data-umami-event-watch={`service-${repair}`}
+                  className={control}
+                >
+                  {texts.contact.email}
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

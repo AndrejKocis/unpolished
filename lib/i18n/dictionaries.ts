@@ -249,6 +249,7 @@ const sk = {
       play: "Pokračovať",
       again: "Prehrať znova",
       step: "Krok",
+      contact: { title: "Máte podobný problém?", text: "Napíšte mi, o aké hodinky ide a čo robia.", whatsapp: "Napísať cez WhatsApp", email: "Napísať e-mail", message: "Dobrý deň, mám hodinky s podobným problémom:", subject: "Servis" },
       readings: {
         title: "Meranie na prístroji",
         example: "Ukážkové hodnoty",
@@ -685,6 +686,7 @@ const en: Dictionary = {
       play: "Resume",
       again: "Play again",
       step: "Step",
+      contact: { title: "Is your watch doing the same?", text: "Tell me which watch it is and what it does.", whatsapp: "Message on WhatsApp", email: "Send an e-mail", message: "Hello, my watch has a similar problem:", subject: "Service" },
       readings: {
         title: "Timegrapher",
         example: "Example values",
@@ -1119,6 +1121,7 @@ const cs: Dictionary = {
       play: "Pokračovat",
       again: "Přehrát znovu",
       step: "Krok",
+      contact: { title: "Máte podobný problém?", text: "Napište mi, o jaké hodinky jde a co dělají.", whatsapp: "Napsat přes WhatsApp", email: "Napsat e-mail", message: "Dobrý den, mám hodinky s podobným problémem:", subject: "Servis" },
       readings: {
         title: "Měření na přístroji",
         example: "Ukázkové hodnoty",

@@ -22,6 +22,15 @@ function waLink(text: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
+// Výzva pod opravou na stránke Servis: správa a predmet sú predvyplnené názvom poruchy.
+export function serviceContactLinks(greeting: string, subject: string, repair: string) {
+  const text = `${greeting} ${repair}.`;
+  return {
+    whatsapp: waLink(text),
+    email: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${subject}: ${repair}`)}&body=${encodeURIComponent(text)}`,
+  };
+}
+
 // `greeting` je úvod správy v jazyku návštevníka (dict.watchDetail.whatsappMessage).
 export function watchWhatsappLink(greeting: string, label: string) {
   return waLink(`${greeting} ${label}.`);
