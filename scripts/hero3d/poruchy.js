@@ -114,6 +114,11 @@ Object.assign(DEJE,{
   {d:13,k:[['uV',1,.2,1.8],['uW',1,1.8,7,'rovno'],['uV',0,7.4,8.8],['uK',0,8.4,9.8],['uA',0,8.8,11.4]]},
   {d:16,k:[['uA',1,0,1.8],['uI',1,1.4,3],['uG',1,3.2,5.6],['uI',0,5.8,7.2],['uA',0,7,9.4],['uP',0,9.6,11.4],['uH',1,11.6,12.4],['uM',1,12,13]]},
   {d:17,k:[['uM',0,0,.5],['uH',0,0,.5],['vol',0,0,.1],['ulo',0,0,1.8],...zaber(STOL,0,0,0,2),['nm',0,1.4,4],['rot',0,3.4,5.8],['poi',0,5,7.4],...zaber(700,0,0,5,8),['kyv',1,7.8,9.4],['h',39,8.4,15,'rovno'],['kyv',0,15,16.8]]}]});
+// Rozoberanie beží rýchlejšie než zvyšok: krok → do ktorej sekundy pôvodného času sa zrýchli, čo príde potom, sa len posunie skôr.
+// Uvoľňovanie pružiny (vin) sa o to isté skráti, nie zrýchli, aby oko nevidelo opačný smer ozubených kolies. Krok trvá aspoň 5,5 s, aby sa dal prečítať text.
+const RYCHLO=1.7,CELY=99,ROZOBER={cistenie:{1:CELY,2:CELY,3:CELY,4:CELY,5:CELY},pruzina:{3:CELY},vlasok:{1:6.6},beat:{1:6.6},kamen:{0:4.8,2:CELY},cap:{0:4.8,2:CELY},magnet:{2:6.6},rotor:{3:CELY}};
+for(const[dej,kroky]of Object.entries(ROZOBER))for(const[i,po]of Object.entries(kroky)){const{d,k}=DEJE[dej][i],m=t=>t<po?t/RYCHLO:t-po+po/RYCHLO;
+ DEJE[dej][i]={d:Math.max(5.5,m(d)),k:k.map(([n,na,a,b,...p])=>[n,n==='vin'?na/RYCHLO:na,m(a),m(b),...p])};}
 export function hodnoty(dej,T){const H={...ZAKLAD,...(dej&&ZACIATOK[dej])};if(!dej)return H;let s=0;
  for(const{d,k}of DEJE[dej]){if(T<s)break;const t=T-s;for(const[n,na,a,b,p]of k)if(t>a)H[n]+=(na-H[n])*(p==='dozn'?1-Math.exp(-4.2*(t-a)/(b-a))*(t<b?1:0):p==='rovno'?rovno(a,b,t):p==='dobeh'?1-(1-Math.min(1,(t-a)/(b-a)))**2:us(a,b,t));s+=d;}
  return H;}

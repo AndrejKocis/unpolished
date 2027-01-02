@@ -1,4 +1,4 @@
-// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v6.js
+// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v7.js
 // Vrchné vrstvy sú tie isté ako na úvodnej stránke (kaliber.js), spodné (most barela, barel s pružinou, stredové koleso, doska s vybraniami) sú tu.
 // Ich rozloženie je odčítané z fotiek rozobratých kalibrov 19AS. Dielik = 12,65 mm / 293.
 import * as THREE from 'three';import {kaliber} from './kaliber.js';import {DEJE,hodnoty,amplituda,us} from './poruchy.js';import {lozisko} from './lozisko.js';import {ulozenie} from './ulozenie.js';import {magnet} from './magnet.js';
