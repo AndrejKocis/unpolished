@@ -21,6 +21,8 @@ export function lozisko({THREE,K,mat,lampa,oblec}){
  const pol=(p,mt,mr,r,tvar)=>{sit(plast(new THREE.BufferGeometry(),[...p,p[0]],PI/2,PI*1.5,64,tvar),mt,r);for(const s of[1,-1]){const g=new THREE.ShapeGeometry(new THREE.Shape(p.map(([x,y])=>{const v=[x*s,y,0];if(tvar)tvar(v);return V2(v[0],v[1]);})));sit(g,mr,r);}};
  // diel s vlastnou priehľadnosťou
  const diely=[],hotovo=(g,o=2)=>{const ms=[...new Set(oblec(g,{value:1},o))].map(x=>[x,x.opacity]),d={g,ms,ukaz(v){g.visible=v>.01;for(const[x,z]of ms){x.opacity=z*v;x.depthWrite=v>.6;}}};diely.push(d);return d;};
+ // preblikávanie dielu, o ktorý ide
+ const blik=(d,o,cas)=>{for(const[x]of d.ms){const z=x.userData.ziar??=[x.emissive.clone(),x.emissiveIntensity],k=o*(.5-.5*Math.cos(cas*4.2));x.emissive.copy(z[0]).lerp(RUZ,k);x.emissiveIntensity=mix(z[1],.75,k);}},RUZ=new THREE.Color(0xe0457f);
  // ---------- horný mostík a doska so spodným kameňom. Mostík je z mosadze s povrchovou úpravou, preto je v reze žltý.
  const jamkaR=[...Array(9)].map((_,i)=>{const t=i/8;return[mix(RO,150,t),45+45*Math.pow(t,1.7)];}),KAMEN=[[RO,0],...jamkaR,[RK-10,90],[RK,82],[RK,6],[RK-5,0]];
  const povrch=r=>{for(let i=1;i<9;i++)if(r<=jamkaR[i][0])return mix(jamkaR[i-1][1],jamkaR[i][1],(r-jamkaR[i-1][0])/(jamkaR[i][0]-jamkaR[i-1][0]));return 90;};
@@ -99,9 +101,10 @@ export function lozisko({THREE,K,mat,lampa,oblec}){
   obrys.forEach((o,i)=>{o.visible=H.ob>.01;o.material.opacity=H.ob*v*(i?1:1-us(0,.3,H.ja));});
   Dihla.ukaz(v*us(0,.3,H.iv));ihla.visible=H.iv>.01;ihla.position.set(30,HK+62+150*(1-jemne(H.iv)),16);kvap.visible=ol<.35&&H.iv>.05;kvap.material.opacity=.8*us(0,.4,H.iv);kvap.scale.setScalar(Math.max(.05,1-ol*2.6));
   const a=RAM,b=HK+(nk>=1?16*H.kh:0);linky[0].position.set(205,a,0);linky[1].position.set(205,b,0);pas.scale.set(330,Math.max(.1,b-a),1);pas.position.set(205,(a+b)/2,0);for(const o of linky)o.visible=H.mv>.01,o.material.opacity=H.mv*v;pas.visible=H.mv>.01;pas.material.opacity=.55*H.mv*v;
+  for(const d of[prask,vydr])blik(d,H.mu,cas);
   grp.updateMatrixWorld(true);nv.set(0,0,-1).transformDirection(grp.matrixWorld);rovina.setFromNormalAndCoplanarPoint(nv,bod.setFromMatrixPosition(grp.matrixWorld));}
  // ---------- to isté poškodenie na kameni v strojčeku
  const vSt=(()=>{const g=G();g.position.set(-68,37,0);K.mosty.mk.add(g);const c=ploche(0x12020a),l=ploche(0xffb9cc,.7),q=14.4/RK,t=G(),d=G();g.add(t,d);for(const[u,a,b]of TRH){const h=lom(u,a+14,b,r=>22.7-1.9*(1-us(30,150,r)));const f=h.map(([x,y,z])=>[x*q,y,z*q]),pr=(b,w,m,dz)=>{const e=stuzka(b.map(([x,y,z])=>[x,0,z]),w,m,t,1);const P=e.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),j=i>>1;P.setXYZ(i,x,-z,b[j][1]+dz);}};pr(f,w=>.62*(1-.5*w),c,0);pr(f.map(([x,y,z])=>[x+.34,y,z+.16]),.2,l,.05);}
   const r=new THREE.Mesh(new THREE.RingGeometry(3,8.2,48),new THREE.MeshBasicMaterial({color:0x140a06,transparent:true,opacity:.72,toneMapped:false}));r.position.z=22.5;d.add(r);return{t,d};})();
- return{grp,nastav,kit:{M,m,sit,cele,pol,plast,hotovo,ploche},poskodenie(H,dej){vSt.t.visible=dej==='kamen'&&H.nk<.5;vSt.d.visible=dej==='cap'&&H.nk<.5;}};
+ return{grp,nastav,kit:{M,m,sit,cele,pol,plast,hotovo,ploche,blik},poskodenie(H,dej){vSt.t.visible=dej==='kamen'&&H.nk<.5;vSt.d.visible=dej==='cap'&&H.nk<.5;}};
 }

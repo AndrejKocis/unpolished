@@ -1,4 +1,4 @@
-// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v5.js
+// Stránka Servis: strojček Longines 19AS/19ASD, na ktorom sa prehrá oprava najčastejších porúch. Zostavenie: build.sh → public/hero/3d/servis.v6.js
 // Vrchné vrstvy sú tie isté ako na úvodnej stránke (kaliber.js), spodné (most barela, barel s pružinou, stredové koleso, doska s vybraniami) sú tu.
 // Ich rozloženie je odčítané z fotiek rozobratých kalibrov 19AS. Dielik = 12,65 mm / 293.
 import * as THREE from 'three';import {kaliber} from './kaliber.js';import {DEJE,hodnoty,amplituda,us} from './poruchy.js';import {lozisko} from './lozisko.js';import {ulozenie} from './ulozenie.js';import {magnet} from './magnet.js';
@@ -163,6 +163,9 @@ K.grp.updateMatrixWorld(true);{const b=new THREE.Box3(),c=new THREE.Vector3(),in
  for(const n in diel){const d=diel[n];b.makeEmpty();d.g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry.boundingSphere&&!m.geometry.attributes.position.count)return;let o=m,vid=true;while(o&&o!==d.g){vid&&=o.visible;o=o.parent;}if(!vid||m.material.isMeshBasicMaterial)return;m.geometry.computeBoundingBox();b.union(bb0.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));});b.applyMatrix4(inv);b.getCenter(c);d.c=c.clone();d.z0=b.min.z;}
  diel.rot.c.set(0,0,55);diel.koh.c.set(BX,BY,12);}
 stol.add(LOZ.grp,ULO.grp);
+// kde to je: krúžok so svetlým lemom a vlnou, ktorá sa od neho šíri; leží nad strojčekom a nič ho nezakryje
+const KRU=[['mr',0,0,55,20],['ml',37,68,34,21]].map(([v,x,y,z,q])=>{const g=G(),o=(a,b,c)=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,96),new THREE.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));m.renderOrder=7;g.add(m);return m;},lem=o(q-.9,q+2.3,0xffffff),ruz=o(q,q+1.4,0xe0457f),vlna=o(q,q+1,0xe0457f);g.position.set(x,y,z);g.visible=false;stol.add(g);
+ return{nastav(H,cas){const k=H[v];g.visible=k>.01;if(!g.visible)return;const f=cas*.7%1;lem.scale.setScalar(1+1.4*(1-k));ruz.scale.copy(lem.scale);lem.material.opacity=.85*k;ruz.material.opacity=k;vlna.scale.setScalar(1+.75*f);vlna.material.opacity=.8*k*k*(1-f);}};});
 // zmagnetovaný vlások: na dvoch miestach sa susedné závity pritiahnu k sebe a ostanú spojené
 const LEP=(()=>{const{SN,ZV,QX,QY,pruzina}=K.vlasok;K.nastav({ohyb:null});pruzina(0);const X=new Float64Array(SN+1),Y=new Float64Array(SN+1),OK=[[.9,{3:1.8,4:0,5:-1.8,8:1.8,9:0,10:-1.8}],[3.7,{5:1.8,6:0,7:-1.8}]];
  for(let i=0;i<=SN;i++){const t=i/SN*ZV*TAU,r=Math.hypot(QX[i],QY[i])||1;let d=0;for(const[u,p]of OK){const m=Math.round((t-u)/TAU),e=(t-u-m*TAU)/.72;d+=(p[m]||0)*Math.exp(-(e**4));}X[i]=QX[i]/r*d;Y[i]=QY[i]/r*d;}K.nastav({ohyb:VL});return{X,Y,d:0};})();
@@ -258,7 +261,7 @@ function obraz(n){const dt=Math.min(.05,(n-pos)/1000||0);pos=n;cas+=dt;
  if(H.kyv>.01&&!pokoj)stol.rotation.z=.42*H.kyv*Math.sin(cas*1.7)*(.75+.25*Math.sin(cas*.9));
  if(H.bat>.01&&!pokoj)stol.rotation.z=.10*H.bat*Math.sin(cas*1.9)+.006*H.bat*Math.sin(cas*41);
  const as=w/h,sir=H.s*(as<1?1:1),vys=sir*S0/Math.min(1,as);cam.position.set(0,0,vys/(2*Math.tan(10*D)));v1.set(H.cx,H.cy,0).multiplyScalar(S0).applyEuler(stol.rotation);stol.position.set(-v1.x,-v1.y,0);cam.updateMatrixWorld();
- stol.updateMatrixWorld(true);LOZ.nastav(H,dej,pokoj?1.3:cas,pokoj?0:dt);ULO.nastav(H,dej,pokoj?1.3:cas,pokoj?0:dt);MAG.nastav(H,pokoj?.3:cas);K.grp.getWorldPosition(U.stred.value);U.uInv.value.copy(K.grp.matrixWorld).invert();U.uBl.value=.34*Math.min(1,760/H.s);if(zo>.5)U.stred.value.z=.9;
+ stol.updateMatrixWorld(true);LOZ.nastav(H,dej,pokoj?1.3:cas,pokoj?0:dt);ULO.nastav(H,dej,pokoj?1.3:cas,pokoj?0:dt);MAG.nastav(H,pokoj?.3:cas);for(const q of KRU)q.nastav(H,pokoj?0:cas);K.grp.getWorldPosition(U.stred.value);U.uInv.value.copy(K.grp.matrixWorld).invert();U.uBl.value=.34*Math.min(1,760/H.s);if(zo>.5)U.stred.value.z=.9;
  for(const o of[kupel,bubliny,spina])o.material.uniforms.t.value=cas;
  onStav({amp:sig>=8?sig:0,signal:sig>=60,rate:H.rate,be:H.be,res:H.h*(1-H.zlom),sum:H.sum});r.render(scene,cam);}
 const frame=n=>{raf=requestAnimationFrame(frame);obraz(n);};

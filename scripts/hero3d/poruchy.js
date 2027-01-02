@@ -19,7 +19,9 @@ const ZAKLAD={poi:0,rot:0,nm:0,koh:0,km:0,mk:0,str:0,tr:0,st:0,kr:0,rat:0,cw:0,b
  mg:0,mag:0,lip:0,kp:0,ku:0,dmg:0,ac:0,zd:0,dom:0,do2:0,zn2:0,
  // ulozenie.js: ulo rez, vol vôľa rotora, kyv pohyb hodiniek, vo2 skúška vôle, pal tyčinka, uo vydretie osi, uX os samostatne, uA os vytiahnutá, uP poistka preč, uL leštenie,
  // uK podložka, uR razník, uT staré puzdro von, uN nové dnu, uV/uW výstružník, uI/uG tuk, uH kolísanie, uM značka vôle
- ulo:0,vol:0,kyv:0,vo2:0,pal:0,uo:0,uX:0,uA:0,uP:0,uL:0,uK:0,uR:0,uT:0,uN:0,uV:0,uW:0,uI:0,uG:0,uH:0,uM:0,zlom:0,p1:0,p2:0,w:1,prek:0};
+ ulo:0,vol:0,kyv:0,vo2:0,pal:0,uo:0,uX:0,uA:0,uP:0,uL:0,uK:0,uR:0,uT:0,uN:0,uV:0,uW:0,uI:0,uG:0,uH:0,uM:0,
+ // kde to je: mr krúžok okolo osi rotora, ml krúžok okolo ložiska tretieho kolesa, mu preblikávanie toho istého dielu v reze
+ mr:0,ml:0,mu:0,zlom:0,p1:0,p2:0,w:1,prek:0};
 // zmeny: [veličina, cieľ, od, do (sekundy od začiatku kroku), priebeh]; rad: diely po sebe s odstupom
 const rad=(d,na,od,krok,dl)=>d.map((n,i)=>[n,na,od+i*krok,od+i*krok+dl]),zaber=(s,cx,cy,a,b)=>[['s',s,a,b],['cx',cx,a,b],['cy',cy,a,b]],STOL=1420;
 const DOLE=['rat','cw','bb','cen','bar'],KOLESA=['mk','str','tr','st','kr'],SPAT=['bar','cen','bb','cw','rat','kr','st','tr','str','mk'];
@@ -74,8 +76,8 @@ const CESTA=[['poi',1,0,2.2],['rot',1,1.6,3.8],['nm',1,3.2,6.2],...zaber(STOL,0,
 Object.assign(ZACIATOK,{kamen:{eta:.50,rate:-18,be:.5,sum:1,kol:.05,ol:1,tc:1},cap:{eta:.42,rate:-32,be:.7,sum:.8,kol:.10,ol:.55,sp:1,op:1,tc:1}});
 Object.assign(DEJE,{
  kamen:[
-  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6)]},
-  {d:12,k:[['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6),['pr',1,3.6,9.4]]},
+  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6),['ml',1,4.6,6]]},
+  {d:12,k:[['ml',0,0,1],['mu',1,2,2.8],['mu',0,5.4,6.2],['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6),['pr',1,3.6,9.4]]},
   {d:17,k:[['lab',0,0,1.6],...CESTA]},
   {d:13,k:[...zaber(DET,0,0,0,2),['lab',1,.2,2.4],['pr',1,0,.1],['ol',0,0,.1],['zos',1,2.4,5.4],['ra',1,5.6,7.2],['tl',1,7.6,11],['ra',0,11,12.4]]},
   {d:9,k:[['vs',1,.4,1.8],['vy',1,1.8,7,'rovno'],['vs',0,7.2,8.4]]},
@@ -84,8 +86,8 @@ Object.assign(DEJE,{
   {d:9,k:[['mv',0,0,.8],['hyb',0,0,.8],['iv',1,.6,2.2],['ol',.8,2.6,5],['iv',0,5.2,6.6]]},
   {d:16,k:SPOLU(3.4,['lab',0,0,1.8],...zaber(STOL,0,0,0,2),['mk',0,1.4,4],['eta',1,0,.1],['rate',6,0,.1],['be',.3,0,.1],['sum',0,0,.1],['kol',0,0,.1])}],
  cap:[
-  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6)]},
-  {d:11,k:[['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6)]},
+  {d:12,k:[['poi',1,.4,2.8],['rot',1,2.2,4.8],...zaber(260,40,62,3.4,6),...zaber(104,...LOZ,6,8.6),['ml',1,4.6,6]]},
+  {d:11,k:[['ml',0,0,1],['mu',1,2,2.8],['mu',0,5.4,6.2],['lab',1,0,2.4],...zaber(DET,0,0,.2,2.6)]},
   {d:20,k:[['lab',0,0,1.6],...CESTA,['str',1,15,17.4],['tr',1,16.6,19.2]]},
   {d:10,k:[...zaber(DET,0,0,0,2),['lab',1,.2,2.4],['ol',0,0,.1],['zos',1,0,.1],['tl',1,0,.1],['pz',1,0,.1],['tc',0,0,.1],['ob',1,3.4,4.6]]},
   {d:14,k:[['ja',1,0,2],['ls',1,1.8,3],['br',1,3,3.8],['le',1,3.6,10.4],['br',0,10.4,11.2],['ls',0,11.2,12.4]]},
@@ -104,8 +106,8 @@ Object.assign(DEJE,{
   {d:11,k:[['drz',1,0,1.6],...zaber(330,-125,15,.4,2.8),...zaber(700,0,0,7.4,9.6),['drz',0,8,9.6]]}],
  rotor:[
   {d:12,k:[['kyv',1,.4,2],['h',12,2,11,'rovno'],...zaber(560,0,-60,3,5),['kyv',0,8.4,10.4]]},
-  {d:11,k:[['sk',-44,0,2.4],...zaber(430,20,-215,0,2.4),['pal',1,1.6,3.2],['vo2',1,3.2,4],['vo2',0,8.2,9],['pal',0,9,10.6]]},
-  {d:13,k:[['sk',0,0,2],['ulo',1,.2,2.6],...zaber(DET,0,0,.2,2.6),['uH',1,3.4,4.4],['uM',1,5.6,6.6]]},
+  {d:14,k:[['sk',-44,0,2.4],...zaber(430,20,-215,0,2.4),['pal',1,1.6,3.2],['vo2',1,3.2,4],['vo2',0,8.2,9],['pal',0,9,10.6],['sk',0,10,12.4],...zaber(190,0,0,10,12.4),['mr',1,11,12.4]]},
+  {d:15,k:[['mr',0,0,1],['mu',1,2,2.8],['mu',0,5.4,6.2],['ulo',1,.2,2.6],...zaber(DET,0,0,.2,2.6),['uH',1,5.2,6.4],['uM',1,7.4,8.4]]},
   {d:11,k:[['uM',0,0,.6],['uH',0,0,.8],['ulo',0,.2,2],...zaber(STOL,0,0,.4,3),['poi',1,2.4,5],['rot',1,4.4,7],['nm',1,6.4,10]]},
   {d:14,k:[['uP',1,0,.1],['uX',1,0,.1],...zaber(DET,0,0,0,2),['ulo',1,.2,2.4],['uL',1,2.8,4.4],['uo',0,4.4,10.6],['uL',0,11,12.6]]},
   {d:15,k:[['uA',1,0,.1],['uX',0,0,1.6],['uK',1,.8,2.4],['uR',1,2.4,4],['uT',1,4.4,7.4],['uN',.45,7.6,9.4],['uN',1,9.8,12.6],['uR',0,13,14.4]]},

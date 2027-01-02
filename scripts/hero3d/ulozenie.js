@@ -4,7 +4,7 @@ import {us} from './poruchy.js';
 const PI=Math.PI,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k;
 const RO=70,RP=200,DI=73,H0=-95,H1=100;   // polomer osi, puzdra a otvoru, spodok a vrch puzdra
 export function ulozenie({THREE,mat,kit}){
- const{M,m,sit,cele,pol,plast,hotovo,ploche}=kit,V2=(x,y)=>new THREE.Vector2(x,y),G=()=>new THREE.Group(),grp=G(),v=G();grp.rotation.x=38*PI/180;grp.visible=false;grp.add(v);v.position.y=-95;
+ const{M,m,sit,cele,pol,plast,hotovo,ploche,blik}=kit,V2=(x,y)=>new THREE.Vector2(x,y),G=()=>new THREE.Group(),grp=G(),v=G();grp.rotation.x=38*PI/180;grp.visible=false;grp.add(v);v.position.y=-95;
  const bronz=M([.78,.50,.26],.34),bronzR=M([.72,.44,.20],.42),tuk=M([.86,.74,.42],.25,{metalness:0,clearcoat:.6}),tma=M([.07,.05,.04],.9,{metalness:0});
  // mostík je z poniklovanej mosadze, v reze je žltý; puzdro má tenký golier, ktorým dosadne
  const most=G();v.add(most);pol([[RP,H0],[RP,H1-8],[RP+10,H1],[520,H1],[520,H0]],m.most,m.rez,most);const Dmost=hotovo(most);
@@ -35,6 +35,7 @@ export function ulozenie({THREE,mat,kit}){
   const b=w*(1-H.uX);Dmost.ukaz(b);most.visible=b>.01;
   const st=b*(1-us(.9,1,H.uT)),nv=b*us(0,.16,H.uN),hot=H.uW>.86;stare.ukaz(st);stare.g.visible=st>.01;stare.g.position.y=-330*H.uT*H.uT;
   const ny=300*(1-us(0,.45,H.uN))+196*(1-us(.5,1,H.uN));for(const[d,o]of[[uzke,hot?0:nv],[nove,hot?nv:0]]){d.ukaz(o);d.g.visible=o>.01;d.g.position.y=ny;}
+  blik(stare,H.mu,cas);
   Dspina.ukaz(st*(1-us(0,.2,H.uT))*(1-H.uA)*(1-us(0,.3,H.uK)));Dmaz.ukaz(b*us(0,.15,H.uG));maz.scale.y=Math.max(.05,H.uG);maz.position.y=(1-H.uG)*H1;
   // os sa vo vydretom otvore nakloní za ťažkou stranou rotora, v novom má len malú vôľu
   const star=H.uT<.5?1:0,kyv=H.uH?Math.sin(cas*2.2)*H.uH:0,na=(1-H.uX)*(1-us(0,.25,H.uA))*(star?.12*(.72+.28*(H.uH?kyv:1)+(H.uH?-.55*(1-Math.cos(cas*2.2))*.5*H.uH:0)):.007*kyv);

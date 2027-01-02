@@ -321,7 +321,7 @@ const sk = {
           name: "Prasknutý kameň",
           sign: "Chod je nepravidelný, olej sa stráca",
           steps: [
-            { title: "Trhlina v rubíne", text: "Kamene v hodinkách sú ložiská, v ktorých sa točia čapy kolies. Rubín je tvrdý, ale krehký, a môže prasknúť pri náraze alebo zlom skladaní. Po zložení rotora vidno trhlinu v ložisku tretieho kolesa." },
+            { title: "Trhlina v rubíne", text: "Kamene v hodinkách sú ložiská, v ktorých sa točia čapy kolies. Rubín je tvrdý, ale krehký, a môže prasknúť pri náraze alebo zlom skladaní. Po zložení rotora vidno trhlinu v ložisku tretieho kolesa, ktoré označuje ružový krúžok." },
             { title: "Čo sa deje vo vnútri", text: "Na reze vidno, ako olej odteká od čapu do trhliny. Čap potom beží nasucho a ostrá hrana kameňa ho pri každej otáčke škrabe." },
             { title: "Cesta k ložisku", text: "Najprv sa povolí hnacia pružina. Potom ide von náťah, zotrvačka aj kotva a nakoniec mostík prevodu, v ktorom je prasknutý kameň." },
             { title: "Starý kameň von", text: "Mostík leží vnútornou stranou nahor na podložke s otvorom. Razník, o niečo užší než kameň, ho rovnomerne vytlačí von." },
@@ -336,7 +336,7 @@ const sk = {
           name: "Vydretý čap",
           sign: "Amplitúda kolíše aj po vyčistení",
           steps: [
-            { title: "Kolísavá amplitúda", text: "Hodinky idú, ale sila sa k zotrvačke dostáva nerovnomerne. Okolo čapu tretieho kolesa je tmavý krúžok, teda starý olej zmiešaný s oceľovým prachom." },
+            { title: "Kolísavá amplitúda", text: "Hodinky idú, ale sila sa k zotrvačke dostáva nerovnomerne. Okolo čapu tretieho kolesa, označeného ružovou, je tmavý prstenec, teda starý olej zmiešaný s oceľovým prachom." },
             { title: "Čap aj kameň sú vydreté", text: "Prach sa v starom oleji správa ako brúsna pasta. V čape vznikla drážka a otvor v kameni je oválny. Koleso sa nakláňa a jeho zuby nezaberajú tak, ako majú." },
             { title: "Cesta ku kolesu", text: "Po povolení pružiny ide von náťah, zotrvačka, kotva a mostík prevodu. Až potom sa dá vybrať tretie koleso." },
             { title: "Čap zblízka", text: "Zlaté čiary ukazujú pôvodný priemer. Takúto drážku čistenie neodstráni. Podľa jej hĺbky sa rozhodne, či stačí čap preleštiť, alebo treba nový." },
@@ -364,7 +364,7 @@ const sk = {
           sign: "Rotor hrká a hodinky sa slabo naťahujú",
           steps: [
             { title: "Rotor drhne", text: "Rotor visí na svojej osi a pri pohybe ruky sa kýve. Ťažkým okrajom sa obtiera o dekel, na závaží sú stopy a pri nosení počuť hrkanie. Hodinky sa naťahujú slabšie a rezerva chodu klesá." },
-            { title: "Skúška vôle", text: "Na okraj rotora sa zľahka zatlačí drevenou tyčinkou. Malá vôľa je správna. Keď sa okraj hýbe priveľa alebo sa niečoho dotkne, uloženie je vybehané. Aj stotiny milimetra pri osi sú na okraji mnohonásobne väčšie." },
+            { title: "Skúška vôle", text: "Na okraj rotora sa zľahka zatlačí drevenou tyčinkou. Malá vôľa je správna. Keď sa okraj hýbe priveľa alebo sa niečoho dotkne, uloženie je vybehané. Aj stotiny milimetra pri osi sú na okraji mnohonásobne väčšie. Ružový krúžok ukazuje, kde uloženie je." },
             { title: "Čo je vo vnútri", text: "Starý tuk vyschol a zmiešal sa s kovovým prachom. Ten vydrel os aj puzdro, v ktorom sa točí. Otvor je hore vydretý na jednej strane a dole na opačnej, preto sa rotor nakláňa. Ružové miesta ukazujú vôľu." },
             { title: "Rotor a samonaťah von", text: "Najprv ide von skrutka a poistka, ktorá drží rotor v záreze na osi. Potom sa vyberie rotor a mostík samonaťahu s puzdrom ložiska." },
             { title: "Leštenie osi", text: "Plytké ryhy na osi sa zahladia tvrdou leštiacou oceľou, aby os nové puzdro neodierala. Keď je vydretá hlboko, vymení sa os alebo celý rotor." },
@@ -758,7 +758,7 @@ const en: Dictionary = {
           name: "Cracked jewel",
           sign: "Irregular rate, oil disappears",
           steps: [
-            { title: "A crack in the ruby", text: "Watch jewels are bearings in which the wheel pivots turn. Ruby is hard but brittle, and it can crack from a knock or careless assembly. With the rotor off, a crack shows in the third wheel bearing." },
+            { title: "A crack in the ruby", text: "Watch jewels are bearings in which the wheel pivots turn. Ruby is hard but brittle, and it can crack from a knock or careless assembly. With the rotor off, a crack shows in the third wheel bearing, marked by the pink ring." },
             { title: "What happens inside", text: "The cross-section shows oil draining away from the pivot into the crack. The pivot then runs dry and the sharp edge of the jewel scratches it on every turn." },
             { title: "Getting to the bearing", text: "First the mainspring is let down. The winding work, balance and pallet fork come out next, and finally the train bridge that holds the cracked jewel." },
             { title: "Old jewel out", text: "The bridge lies inner side up on a support with a hole in it. A pusher slightly narrower than the jewel presses it out evenly." },
@@ -773,7 +773,7 @@ const en: Dictionary = {
           name: "Worn pivot",
           sign: "Amplitude wanders even after cleaning",
           steps: [
-            { title: "Wandering amplitude", text: "The watch runs, but power reaches the balance unevenly. There is a dark ring around the third wheel pivot: old oil mixed with steel dust." },
+            { title: "Wandering amplitude", text: "The watch runs, but power reaches the balance unevenly. Around the third wheel pivot, marked in pink, there is a dark halo: old oil mixed with steel dust." },
             { title: "Pivot and jewel are both worn", text: "Dust in old oil works like grinding paste. It has cut a groove into the pivot and made the jewel hole oval. The wheel leans and its teeth no longer mesh as they should." },
             { title: "Getting to the wheel", text: "Once the mainspring is let down, the winding work, balance, pallet fork and train bridge come out. Only then can the third wheel be removed." },
             { title: "The pivot up close", text: "The gold lines show the original diameter. Cleaning will not remove a groove like this. Its depth decides whether polishing is enough or a new pivot is needed." },
@@ -801,7 +801,7 @@ const en: Dictionary = {
           sign: "The rotor rattles and winds poorly",
           steps: [
             { title: "The rotor scrapes", text: "The rotor sags on its axle and wobbles as the wrist moves. Its heavy rim rubs against the case back, leaves marks on the weight and rattles when worn. The watch winds less and the power reserve drops." },
-            { title: "Checking the play", text: "The rim of the rotor is pressed gently with a wooden stick. A little play is correct. If the rim moves too far or touches something, the bearing is worn. Even hundredths of a millimetre at the axle are many times larger at the rim." },
+            { title: "Checking the play", text: "The rim of the rotor is pressed gently with a wooden stick. A little play is correct. If the rim moves too far or touches something, the bearing is worn. Even hundredths of a millimetre at the axle are many times larger at the rim. The pink ring shows where the bearing sits." },
             { title: "What is inside", text: "The old grease has dried and mixed with metal dust. It has worn both the axle and the bushing it turns in. The hole is worn on one side at the top and on the other at the bottom, so the rotor tilts. The pink areas show the play." },
             { title: "Rotor and winding bridge out", text: "First come the screw and the locking plate that holds the rotor by a groove in its axle. Then the rotor and the automatic winding bridge with the bearing bushing are removed." },
             { title: "Polishing the axle", text: "Shallow scores on the axle are smoothed with a hard steel burnisher so that it will not wear the new bushing. If the wear is deep, the axle or the whole rotor is replaced." },
@@ -1193,7 +1193,7 @@ const cs: Dictionary = {
           name: "Prasklý kámen",
           sign: "Chod je nepravidelný, olej se ztrácí",
           steps: [
-            { title: "Trhlina v rubínu", text: "Kameny v hodinkách jsou ložiska, ve kterých se točí čepy kol. Rubín je tvrdý, ale křehký, a může prasknout při nárazu nebo špatném skládání. Po sejmutí rotoru je vidět trhlina v ložisku třetího kola." },
+            { title: "Trhlina v rubínu", text: "Kameny v hodinkách jsou ložiska, ve kterých se točí čepy kol. Rubín je tvrdý, ale křehký, a může prasknout při nárazu nebo špatném skládání. Po sejmutí rotoru je vidět trhlina v ložisku třetího kola, které označuje růžový kroužek." },
             { title: "Co se děje uvnitř", text: "Na řezu je vidět, jak olej odtéká od čepu do trhliny. Čep pak běží nasucho a ostrá hrana kamene ho při každé otáčce škrábe." },
             { title: "Cesta k ložisku", text: "Nejdřív se povolí hnací pero. Potom jde ven nátah, setrvačka i kotva a nakonec můstek převodu, ve kterém je prasklý kámen." },
             { title: "Starý kámen ven", text: "Můstek leží vnitřní stranou nahoru na podložce s otvorem. Razník, o něco užší než kámen, ho rovnoměrně vytlačí ven." },
@@ -1208,7 +1208,7 @@ const cs: Dictionary = {
           name: "Vydřený čep",
           sign: "Amplituda kolísá i po vyčištění",
           steps: [
-            { title: "Kolísavá amplituda", text: "Hodinky jdou, ale síla se k setrvačce dostává nerovnoměrně. Kolem čepu třetího kola je tmavý kroužek, tedy starý olej smíchaný s ocelovým prachem." },
+            { title: "Kolísavá amplituda", text: "Hodinky jdou, ale síla se k setrvačce dostává nerovnoměrně. Kolem čepu třetího kola, označeného růžovou, je tmavý prstenec, tedy starý olej smíchaný s ocelovým prachem." },
             { title: "Čep i kámen jsou vydřené", text: "Prach se ve starém oleji chová jako brusná pasta. V čepu vznikla drážka a otvor v kameni je oválný. Kolo se naklání a jeho zuby nezabírají tak, jak mají." },
             { title: "Cesta ke kolu", text: "Po povolení pera jde ven nátah, setrvačka, kotva a můstek převodu. Až potom se dá vyjmout třetí kolo." },
             { title: "Čep zblízka", text: "Zlaté čáry ukazují původní průměr. Takovou drážku čištění neodstraní. Podle její hloubky se rozhodne, jestli stačí čep přeleštit, nebo je třeba nový." },
@@ -1236,7 +1236,7 @@ const cs: Dictionary = {
           sign: "Rotor hrká a hodinky se slabě natahují",
           steps: [
             { title: "Rotor drhne", text: "Rotor visí na své ose a při pohybu ruky se kývá. Těžkým okrajem se otírá o dýnko, na závaží jsou stopy a při nošení je slyšet hrkání. Hodinky se natahují slaběji a rezerva chodu klesá." },
-            { title: "Zkouška vůle", text: "Na okraj rotoru se zlehka zatlačí dřevěnou tyčinkou. Malá vůle je správná. Když se okraj hýbe příliš nebo se něčeho dotkne, uložení je vyběhané. I setiny milimetru u osy jsou na okraji mnohonásobně větší." },
+            { title: "Zkouška vůle", text: "Na okraj rotoru se zlehka zatlačí dřevěnou tyčinkou. Malá vůle je správná. Když se okraj hýbe příliš nebo se něčeho dotkne, uložení je vyběhané. I setiny milimetru u osy jsou na okraji mnohonásobně větší. Růžový kroužek ukazuje, kde uložení je." },
             { title: "Co je uvnitř", text: "Staré mazivo vyschlo a smíchalo se s kovovým prachem. Ten vydřel osu i pouzdro, ve kterém se točí. Otvor je nahoře vydřený na jedné straně a dole na opačné, proto se rotor naklání. Růžová místa ukazují vůli." },
             { title: "Rotor a samonátah ven", text: "Nejdřív jde ven šroubek a pojistka, která drží rotor v zářezu na ose. Potom se vyjme rotor a můstek samonátahu s pouzdrem ložiska." },
             { title: "Leštění osy", text: "Mělké rýhy na ose se zahladí tvrdou leštící ocelí, aby osa nové pouzdro neodírala. Když je vydřená hluboko, vymění se osa nebo celý rotor." },
