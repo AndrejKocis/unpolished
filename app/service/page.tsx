@@ -48,10 +48,6 @@ function ServicePageContent({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <ServiceWatch3D texts={dict.repairs} decimal={locale === "en" ? "." : ","} />
-
-      <SectionDivider />
-
       <section className="max-w-[720px] mx-auto px-4 sm:px-6 py-12 lg:py-16 text-15 leading-relaxed">
         <h2 className="font-serif text-24 mb-4">{dict.processTitle}</h2>
         <div className="flex flex-col gap-4">
@@ -60,6 +56,10 @@ function ServicePageContent({ locale }: { locale: Locale }) {
           ))}
         </div>
       </section>
+
+      <SectionDivider />
+
+      <ServiceWatch3D texts={dict.repairs} decimal={locale === "en" ? "." : ","} />
 
       <SectionDivider />
 
